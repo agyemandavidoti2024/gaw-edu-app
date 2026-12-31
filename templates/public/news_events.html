@@ -1,0 +1,16 @@
+{% extends "public/base.html" %}
+{% block title %}News & Events{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><p class="eyebrow">News &amp; Events</p><h1>Latest from {{ school_name }}</h1></div></section>
+<section class="section container">
+  <div class="feature-grid">
+  {% for item in news %}<article class="feature-card">
+    <p class="text-muted">{{ item.get_category_display }}{% if item.event_date %} · Event date {{ item.event_date|date:"j M Y" }}{% else %} · {{ item.created_at|date:"j M Y" }}{% endif %}</p>
+    <h2 class="h4">{{ item.title }}</h2><p>{{ item.body|linebreaksbr }}</p></article>
+  {% empty %}<article class="feature-card">
+<h2 class="h4">No public news yet</h2>
+<p>Announcements and events published for the public website will appear here.</p>
+</article>{% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block heading %}Results{% endblock %}
+{% block content %}
+<form class="toolbar" method="get">
+<div class="field"><label for="id_examination">Examination</label><select id="id_examination" name="examination"><option value="">All</option>
+{% for e in examinations %}<option value="{{ e.id }}" {% if exam_id == e.id|stringformat:"s" %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+<div class="field"><label for="id_class">Class</label><select id="id_class" name="class"><option value="">All classes</option>
+{% for c in classes %}<option value="{{ c.id }}" {% if class_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+<button class="btn btn-outline-secondary" type="submit">Filter</button></form>
+<div class="card table-wrap">
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Class</th>
+<th>Subject</th>
+<th>Examination</th>
+<th>Marks</th>
+<th>%</th>
+<th>Grade</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>
+{% for r in results %}<tr><td>{{ r.student.full_name }}</td><td>{{ r.student.school_class }}</td><td>{{ r.subject.name }}</td>
+<td>{{ r.examination.name }}</td><td>{{ r.marks_obtained }}/{{ r.examination.max_marks }}</td>
+<td>{{ r.percentage|floatformat:1 }}</td><td>{{ r.grade }}</td>
+<td><a href="{% url 'examinations:report_card' r.student.pk %}?examination={{ r.examination.id }}">Report card</a></td></tr>
+{% empty %}<tr><td colspan="8">No results match.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

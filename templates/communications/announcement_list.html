@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Announcements{% endblock %}
+{% block heading %}Announcements{% endblock %}
+{% block actions %}{% if is_admin %}<a class="btn btn-primary" href="{% url 'communications:announcement_create' %}">+ Publish announcement</a>{% endif %}{% endblock %}
+{% block content %}
+{% for a in announcements %}<div class="card">
+<h2 class="h5">{{ a.title }}</h2>
+<p class="text-muted">{{ a.get_category_display }} · For {{ a.get_audience_display }} · {{ a.created_at|date:"j F Y H:i" }}</p>
+<p>{{ a.body|linebreaksbr }}</p>
+{% if is_admin %}{% if not a.is_published %}<p><span class="pill late">Unpublished</span></p>{% endif %}
+<p><a href="{% url 'communications:announcement_edit' a.pk %}">Edit / unpublish</a></p>
+<form method="post" action="{% url 'communications:announcement_delete' a.pk %}" data-confirm="Delete this announcement?">{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Delete</button></form>{% endif %}</div>
+{% empty %}<div class="card">No announcements yet.</div>{% endfor %}
+{% endblock %}

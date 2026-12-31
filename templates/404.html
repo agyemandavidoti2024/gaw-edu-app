@@ -1,0 +1,10 @@
+{% extends "public/base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<section class="section container narrow"><div class="feature-card">
+<h1>Page not found</h1>
+<p>The page you are looking for does not exist or has moved.</p>
+<p><a class="btn btn-primary" href="{% url 'core:home' %}">Go to the home page</a>
+<a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}">Portal login</a></p>
+</div></section>
+{% endblock %}

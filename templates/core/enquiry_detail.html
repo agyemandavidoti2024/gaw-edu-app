@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Enquiry from {{ enquiry.full_name }}{% endblock %}
+{% block heading %}{{ enquiry.get_kind_display }}{% endblock %}
+{% block actions %}<a class="btn btn-outline-secondary" href="{% url 'core:enquiry_list' %}">Back to enquiries</a>{% endblock %}
+{% block content %}
+<div class="card">
+  {% if enquiry.student_name %}
+    <p><strong>Student applying:</strong> {{ enquiry.student_name }}
+    {% if enquiry.preferred_class %} · <strong>Class / level:</strong> {{ enquiry.preferred_class }}{% endif %}</p>
+    <p><strong>Parent / guardian:</strong> {{ enquiry.full_name }} ·
+      <a href="mailto:{{ enquiry.email }}">{{ enquiry.email }}</a>
+      {% if enquiry.phone %} · {{ enquiry.phone }}{% endif %}</p>
+  {% else %}
+    <p><strong>From:</strong> {{ enquiry.full_name }} ·
+      <a href="mailto:{{ enquiry.email }}">{{ enquiry.email }}</a>
+      {% if enquiry.phone %} · {{ enquiry.phone }}{% endif %}</p>
+    {% if enquiry.preferred_class %}<p><strong>Class / level:</strong> {{ enquiry.preferred_class }}</p>{% endif %}
+  {% endif %}
+  <p><strong>Received:</strong> {{ enquiry.created_at|date:"j M Y H:i" }} ·
+     <strong>Status:</strong> {{ enquiry.get_status_display }}</p>
+  {% if enquiry.subject %}<p><strong>Subject:</strong> {{ enquiry.subject }}</p>{% endif %}
+  {% if enquiry.message %}<hr><p>{{ enquiry.message|linebreaksbr }}</p>{% endif %}
+
+  {% if enquiry.enrolled_student and enquiry.status == "NEW" %}
+    <p><span class="pill late">New application</span>
+      This student applied online, was placed in
+      {{ enquiry.enrolled_student.school_class }} and can already log in.
+      Review the details and confirm the admission.</p>
+    <p>
+      <strong>Student:</strong>
+      <a href="{% url 'students:detail' enquiry.enrolled_student.pk %}">
+        {{ enquiry.enrolled_student.full_name }}
+        ({{ enquiry.enrolled_student.student_id }})</a>
+      in {{ enquiry.enrolled_student.school_class }} ·
+      Guardian: {{ enquiry.enrolled_student.parent.full_name }}
+      {% if enquiry.enrolled_student.parent.relationship %}
+        ({{ enquiry.enrolled_student.parent.relationship }}){% endif %}
+      · {{ enquiry.enrolled_student.parent.phone }}
+    </p>
+    <form method="post" action="{% url 'core:enquiry_confirm' enquiry.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-primary" type="submit">Confirm admission</button>
+      <a class="btn btn-outline-secondary" href="{% url 'core:enquiry_reject' enquiry.pk %}">Reject application</a>
+    </form>
+  {% elif enquiry.enrolled_student %}
+    <p>
+      <strong>Admitted / confirmed:</strong>
+      <a href="{% url 'students:detail' enquiry.enrolled_student.pk %}">
+        {{ enquiry.enrolled_student.full_name }}
+        ({{ enquiry.enrolled_student.student_id }})</a>
+      in {{ enquiry.enrolled_student.school_class }}
+      {% if enquiry.handled_by %}by {{ enquiry.handled_by.get_full_name|default:enquiry.handled_by.username }}{% endif %}
+      {% if enquiry.handled_at %}on {{ enquiry.handled_at|date:"j M Y H:i" }}{% endif %}.
+    </p>
+    {% if enquiry.status == "ENROLLED" %}
+    <p><a class="btn btn-outline-secondary" href="{% url 'core:enquiry_withdraw' enquiry.pk %}">Withdraw admission</a></p>
+    {% endif %}
+    {% if enquiry.decision_reason %}<p><strong>Decision reason:</strong> {{ enquiry.decision_reason }}</p>{% endif %}
+  {% elif enquiry.kind == "ADMISSIONS" %}
+    <p>
+      <a class="btn btn-primary" href="{% url 'core:enquiry_enrol' enquiry.pk %}">
+        Enrol student</a>
+    </p>
+    <p class="text-muted">
+      Enrolling creates the student record, guardian record and a
+      student portal login. The temporary password is shown once.
+    </p>
+    {% if enquiry.status == "NEW" %}
+    <form method="post" action="{% url 'core:enquiry_handled' enquiry.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-secondary" type="submit">Mark as handled without enrolling</button>
+    </form>
+    {% endif %}
+  {% elif enquiry.status == "NEW" %}
+    <form method="post" action="{% url 'core:enquiry_handled' enquiry.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-primary" type="submit">Mark as handled</button>
+    </form>
+  {% else %}
+    <p class="text-muted">Handled
+      {% if enquiry.handled_by %}by {{ enquiry.handled_by.get_full_name|default:enquiry.handled_by.username }}{% endif %}
+      {% if enquiry.handled_at %}on {{ enquiry.handled_at|date:"j M Y H:i" }}{% endif %}.</p>
+  {% endif %}
+</div>
+{% endblock %}

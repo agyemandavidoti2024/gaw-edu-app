@@ -1,0 +1,22 @@
+{% extends "public/base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<section class="page-hero">
+<div class="container">
+<p class="eyebrow">Contact</p>
+<h1>Contact {{ school_name }}</h1>
+<p class="lead">{{ school_profile.contact_text }}</p>
+</div>
+</section>
+<section class="section container narrow">
+  {% if school_profile.address or school_profile.phone or school_profile.email %}
+  <div class="feature-card">
+    {% if school_profile.address %}<p><strong>Address:</strong> {{ school_profile.address }}</p>{% endif %}
+    {% if school_profile.phone %}<p><strong>Phone:</strong> <a href="tel:{{ school_profile.phone }}">{{ school_profile.phone }}</a></p>{% endif %}
+    {% if school_profile.email %}<p><strong>Email:</strong> <a href="mailto:{{ school_profile.email }}">{{ school_profile.email }}</a></p>{% endif %}
+  </div>{% endif %}
+  <h2>Send a message</h2>
+  <form class="card form-card" method="post">{% csrf_token %}{{ form.as_p }}
+    <button class="btn btn-primary btn-lg" type="submit">Send message</button></form>
+</section>
+{% endblock %}

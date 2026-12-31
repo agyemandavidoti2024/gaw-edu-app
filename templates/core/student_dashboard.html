@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load money_tags %}
+{% block title %}Student dashboard{% endblock %}
+{% block heading %}My dashboard{% endblock %}
+{% block content %}
+{% if not student %}
+<div class="card">Your account is not linked to a student record yet. Please contact the school office.</div>
+{% else %}
+<div class="stat-grid">
+  <div class="card stat-card">
+    <div class="label">Class</div>
+    <div class="value">{{ student.school_class }}</div>
+    <div class="label">{{ student.student_id }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="label">Attendance rate</div>
+    <div class="value">{{ attendance_rate|default:"—" }}{% if attendance_rate %}%{% endif %}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="label">Average score</div>
+    <div class="value">{{ student.average_score|default:"—" }}{% if student.average_score %}%{% endif %}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="label">Fees balance</div>
+    <div class="value">GH₵ {{ fee.balance|money }}</div>
+    <div class="label">Charged GH₵ {{ fee.charged|money }} · Paid GH₵ {{ fee.paid|money }}</div>
+  </div>
+</div>
+<p>
+  <a class="btn btn-primary" href="{% url 'examinations:report_card' student.pk %}">View my report card</a>
+  <a class="btn btn-outline-secondary" href="{% url 'timetable:view' %}">My timetable</a>
+</p>
+<div class="grid-2">
+  <div class="card">
+    <h2 class="h5">My subjects ({{ student.school_class }})</h2>
+    {% for item in subjects %}
+      <p class="mb-1">{{ item.subject.name }}</p>
+    {% empty %}
+      <p class="text-muted">No subjects assigned to your class yet.</p>
+    {% endfor %}
+    <h3 class="h6 mt-3">Timetable</h3>
+    {% for entry in timetable %}
+      <p class="mb-1">{{ entry.get_day_display }} {{ entry.start_time }}–{{ entry.end_time }} · {{ entry.subject.name }}{% if entry.room %} · {{ entry.room }}{% endif %}</p>
+    {% empty %}
+      <p class="text-muted">No timetable entries yet.</p>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h2 class="h5">Recent results</h2>
+    {% for r in results %}
+      <p class="mb-1">{{ r.subject.name }} · {{ r.marks_obtained }}/{{ r.examination.max_marks }} · Grade {{ r.grade }}</p>
+    {% empty %}
+      <p class="text-muted">No results yet. Your results will appear here after examinations.</p>
+    {% endfor %}
+    <h3 class="h6 mt-3">Recent attendance</h3>
+    {% for a in recent_attendance %}
+      <p class="mb-1">{{ a.date }} · <span class="pill {{ a.status|lower }}">{{ a.get_status_display }}</span></p>
+    {% empty %}
+      <p class="text-muted">No attendance records yet.</p>
+    {% endfor %}
+  </div>
+</div>
+<div class="card">
+  <h2 class="h5">Announcements</h2>
+  {% for a in announcements %}
+    <p class="mb-2"><strong>{{ a.title }}</strong><br>{{ a.body|truncatewords:30 }}</p>
+  {% empty %}
+    <p class="text-muted">No announcements.</p>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Mark attendance{% endblock %}
+{% block heading %}Mark attendance{% endblock %}
+{% block content %}
+<form class="toolbar" method="get">
+<div class="field"><label for="id_class">Class</label><select id="id_class" name="class">
+{% for c in classes %}<option value="{{ c.id }}" {% if school_class and c.id == school_class.id %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+</div>
+<div class="field"><label for="id_date">Date</label><input id="id_date" type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}"></div>
+<button class="btn btn-outline-secondary" type="submit">Load register</button></form>
+{% if school_class %}
+<div class="card"><h2 class="h5">{{ school_class }} · {{ selected_date|date:"l, j F Y" }}</h2>
+<p class="text-muted">Saving again for the same date updates the existing records instead of creating duplicates.</p>
+<button class="btn btn-outline-secondary mb-3" type="button" data-mark-all>Mark all present</button>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="school_class" value="{{ school_class.id }}">
+<input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+<div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Student</th><th>Status</th></tr></thead><tbody>
+{% for s in students %}<tr><td>{{ s.student_id }}</td><td>{{ s.full_name }}</td>
+<td><select name="status_{{ s.id }}" data-attendance-status>
+{% for value,label in statuses %}<option value="{{ value }}" {% if s.current_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select></td></tr>
+{% empty %}<tr><td colspan="3">No active students in this class.</td></tr>{% endfor %}
+</tbody></table></div>
+<button class="btn btn-primary mt-3" type="submit">Save attendance</button></form></div>
+{% else %}<div class="card">No classes are available for your account.</div>{% endif %}
+{% endblock %}

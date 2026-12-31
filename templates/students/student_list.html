@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Students{% include "partials/pagination.html" %}
+{% endblock %}
+{% block heading %}Students{% endblock %}
+{% block subheading %}<p class="text-muted">{{ student_count }} student{{ student_count|pluralize }} shown, in class order from Basic 1 to SHS 3.</p>{% endblock %}
+{% block actions %}{% if is_admin %}<a class="btn btn-primary" href="{% url 'students:create' %}">+ Register student</a>{% endif %}{% endblock %}
+{% block content %}
+<form class="toolbar" method="get">
+<div class="field"><label for="id_q">Search</label><input id="id_q" name="q" value="{{ query }}" placeholder="Name or student ID"></div>
+<div class="field"><label for="id_class">Class</label><select id="id_class" name="class"><option value="">All classes</option>
+{% for c in classes %}<option value="{{ c.id }}" {% if class_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+<div class="field"><label for="id_status">Status</label><select id="id_status" name="status"><option value="">All</option>
+<option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+<option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option></select></div>
+<button class="btn btn-outline-secondary" type="submit">Filter</button>{% if query or class_id or status %}<a class="btn btn-outline-secondary" href="{% url 'students:list' %}">Clear filters</a>{% endif %}</form>
+<div class="card"><h2 class="h5">Most recent registrations</h2>
+{% for s in recent_students %}<p class="mb-1">{% if forloop.first %}<span class="pill active">Newest</span> {% endif %}{% if s.applied_online %}<span class="pill late">New application</span> {% endif %}<a href="{% url 'students:detail' s.pk %}">{{ s.full_name }}</a> · {{ s.school_class }} · {{ s.student_id }} · Guardian: {{ s.parent.full_name|default:"—" }}</p>
+{% empty %}<p class="text-muted">No students yet.</p>{% endfor %}</div>
+<div class="card table-wrap"><table><thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Guardian</th><th>Status</th><th></th></tr></thead><tbody>
+{% for s in students %}<tr><td>{{ s.student_id }}</td><td><a href="{% url 'students:detail' s.pk %}">{{ s.full_name }}</a>{% if s.applied_online %} <span class="pill late">New</span>{% endif %}</td>
+<td><strong>{{ s.school_class }}</strong><br><span class="text-muted">{{ s.school_class.get_stage_display }}</span></td><td>{{ s.parent.full_name|default:"—" }}</td>
+<td><span class="pill {% if s.is_active %}active{% else %}inactive{% endif %}">{% if s.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+<td>{% if is_admin %}<a href="{% url 'students:edit' s.pk %}">Edit</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6">No students found.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Portal{% endblock %} · {{ platform_name }}</title>
+<link rel="icon" href="{% static 'img/gaw-school-logo.png' %}">
+<link href="{% static 'css/app.css' %}?v=4" rel="stylesheet">
+<style>:root{--primary:{{ school_profile.primary_color }};--accent:{{ school_profile.accent_color }};}</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'core:dashboard' %}">
+      {% if school_profile.logo %}
+        <img class="logo-img" width="54" height="54" src="{{ school_profile.logo.url }}" alt="{{ school_name }} logo">
+      {% else %}
+        <img class="logo-img" width="54" height="54" src="{% static 'img/gaw-school-logo.png' %}" alt="{{ school_name }} logo">
+      {% endif %}
+      <span>{{ platform_name }}</span>
+    </a>
+    <div class="school-card">
+      <strong>{{ school_name }}</strong>
+      <small>{{ user.get_full_name|default:user.username }}</small>
+      <small>{{ current_role_label }}</small>
+      {% if school_profile.motto %}<small>{{ school_profile.motto }}</small>{% endif %}
+    </div>
+    <nav class="side-nav" aria-label="Portal navigation">
+      <div class="nav-heading">Portal</div>
+      <a href="{% url 'core:dashboard' %}">Overview</a>
+      {% if is_management or current_role == "TEACHER" %}
+        <div class="nav-heading">School records</div>
+        <a href="{% url 'students:list' %}">Students</a>
+        <a href="{% url 'teachers:list' %}">Teachers</a>
+        {% if is_management %}<a href="{% url 'accounts:parent_list' %}">Parents / Guardians</a>{% endif %}
+        <a href="{% url 'academics:class_list' %}">Classes &amp; streams</a>
+        <a href="{% url 'academics:subject_list' %}">Subjects</a>
+        <a href="{% url 'academics:assignment_list' %}">Teacher assignments</a>
+        <div class="nav-heading">Academics</div>
+        <a href="{% url 'attendance:mark' %}">Mark attendance</a>
+        <a href="{% url 'attendance:list' %}">Attendance records</a>
+        <a href="{% url 'examinations:list' %}">Examinations</a>
+        <a href="{% url 'examinations:enter_marks' %}">Enter marks</a>
+        <a href="{% url 'examinations:results' %}">Results</a>
+        <a href="{% url 'reports:index' %}">Reports</a>
+      {% endif %}
+      {% if current_role == "PARENT" %}
+        <a href="{% url 'accounts:parent_portal' %}">My children</a>
+      {% endif %}
+      <div class="nav-heading">Communication</div>
+      <a href="{% url 'timetable:view' %}">Timetable</a>
+      <a href="{% url 'communications:announcements' %}">Announcements</a>
+      <a href="{% url 'communications:notifications' %}">Notifications{% if unread_notifications %} <span class="badge">{{ unread_notifications }}</span>{% endif %}</a>
+      {% if is_management %}
+        <div class="nav-heading">Administration</div>
+        <a href="{% url 'core:academic_calendar' %}">Academic years &amp; terms</a>
+        <a href="{% url 'core:enquiry_list' %}">Enquiries{% if new_enquiries %} <span class="badge">{{ new_enquiries }}</span>{% endif %}</a>
+        <a href="{% url 'finance:dashboard' %}">Fees &amp; finance</a>
+        <a href="{% url 'finance:payment_list' %}">Payments &amp; receipts</a>
+        <a href="{% url 'examinations:grade_rules' %}">Grading rules</a>
+      {% endif %}
+      {% if current_role == "SUPER_ADMIN" %}
+        <a href="{% url 'core:school_settings' %}">School settings</a>
+        <a href="{% url 'accounts:user_list' %}">User accounts</a>
+        <a href="/admin/">System administration</a>
+      {% endif %}
+      <div class="nav-heading">Account</div>
+      <a href="{% url 'core:home' %}">Public website</a>
+      <a href="{% url 'accounts:profile' %}">My profile</a>
+      <a href="{% url 'accounts:password_change' %}">Change password</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+        <button class="nav-button" type="submit">Log out</button>
+      </form>
+    </nav>
+  </aside>
+  <main class="main" id="main">
+    <div class="topbar">
+      <button class="btn btn-outline-secondary mobile-menu-button" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      <div><h1 class="h3 mb-0">{% block heading %}Overview{% endblock %}</h1>{% block subheading %}{% endblock %}</div>
+      <div class="topbar-actions">{% block actions %}{% endblock %}</div>
+    </div>
+    {% if messages %}<ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{% static 'js/app.js' %}?v=4"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

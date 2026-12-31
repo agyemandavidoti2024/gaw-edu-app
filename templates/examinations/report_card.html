@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Report card · {{ student.full_name }}{% endblock %}
+{% block heading %}Student report card{% endblock %}
+{% block actions %}<button class="btn btn-primary no-print" type="button" data-print>Print / save as PDF</button>{% endblock %}
+{% block content %}
+<form class="toolbar no-print" method="get"><div class="field"><label for="id_examination">Examination</label>
+<select id="id_examination" name="examination">{% for e in examinations %}
+<option value="{{ e.id }}" {% if examination and e.id == examination.id %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+<button class="btn btn-outline-secondary" type="submit">View</button></form>
+<div class="card">
+{% if school_profile.logo %}
+  <img class="logo-img document-logo" width="88" height="88" src="{{ school_profile.logo.url }}" alt="{{ school_name }} logo">
+{% else %}
+  <img class="logo-img document-logo" width="88" height="88" src="{% static 'img/gaw-school-logo.png' %}" alt="{{ school_name }} logo">
+{% endif %}
+<h2 class="h4 text-center">{{ school_name }}</h2>
+{% if school_profile.motto %}<p class="text-center text-muted">{{ school_profile.motto }}</p>{% endif %}
+<p class="text-center text-muted">Report card{% if examination %} · {{ examination.name }} · {{ examination.term }}{% endif %}</p>
+<p><strong>Student:</strong> {{ student.full_name }} · <strong>ID:</strong> {{ student.student_id }} ·
+<strong>Class:</strong> {{ student.school_class }} ·
+<strong>Attendance:</strong> {{ attendance_rate|default:"—" }}{% if attendance_rate %}%{% endif %}</p>
+<div class="table-wrap"><table><thead><tr><th>Subject</th><th>Marks</th><th>Percentage</th><th>Grade</th><th>Remark</th></tr></thead><tbody>
+{% for r in results %}<tr><td>{{ r.subject.name }}</td><td>{{ r.marks_obtained }}/{{ r.examination.max_marks }}</td>
+<td>{{ r.percentage|floatformat:1 }}%</td><td>{{ r.grade }}</td><td>{{ r.grade_remark }}</td></tr>
+{% empty %}<tr><td colspan="5">No results for this examination yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if results %}<p class="mt-3"><strong>Total:</strong> {{ total }} · <strong>Average:</strong> {{ average }}% ·
+<strong>Overall grade:</strong> {{ overall_grade }} ({{ overall_remark }})</p>{% endif %}
+<p class="text-muted">Use Print / save as PDF in your browser to produce a PDF copy.</p>
+</div>
+{% endblock %}

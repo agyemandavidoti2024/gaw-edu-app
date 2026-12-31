@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Teaching assignments{% endblock %}
+{% block heading %}Teaching assignments{% endblock %}
+{% block actions %}{% if is_management %}<a class="btn btn-primary" href="{% url 'academics:assignment_create' %}">+ New assignment</a>{% endif %}{% endblock %}
+{% block content %}<div class="card table-wrap"><table>
+<thead><tr><th>Class</th><th>Subject</th><th>Teacher</th><th>Periods/week</th><th></th></tr></thead><tbody>
+{% for a in assignments %}<tr><td>{{ a.school_class }}</td><td>{{ a.subject.name }}</td>
+<td>{{ a.teacher.full_name|default:"Unassigned" }}</td><td>{{ a.periods_per_week }}</td>
+<td>{% if is_management %}<a href="{% url 'academics:assignment_edit' a.pk %}">Edit</a>
+<form method="post" action="{% url 'academics:assignment_delete' a.pk %}" data-confirm="Remove this assignment?">
+{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Remove</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">No assignments yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

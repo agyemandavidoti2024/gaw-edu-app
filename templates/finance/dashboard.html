@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load money_tags %}
+{% block title %}Fees &amp; finance{% endblock %}
+{% block heading %}Fees &amp; finance{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'finance:payment_create' %}">Record payment</a>
+<a class="btn btn-outline-secondary" href="{% url 'finance:fee_create' %}">Set class fees</a>{% endblock %}
+{% block content %}
+<p class="text-muted">Payments are recorded in the system. No online payment is processed.</p>
+<div class="stat-grid">
+<div class="card stat-card"><div class="label">Charged{% if current_term %} ({{ current_term }}){% endif %}</div><div class="value">GH₵ {{ charged|money }}</div></div>
+<div class="card stat-card"><div class="label">Collected</div><div class="value">GH₵ {{ collected|money }}</div></div>
+<div class="card stat-card"><div class="label">Outstanding (current term)</div><div class="value">GH₵ {{ outstanding|money }}</div></div>
+<div class="card stat-card"><div class="label">Arrears (earlier terms)</div><div class="value">GH₵ {{ arrears_outstanding|money }}</div></div></div>
+<div class="grid-2">
+<div class="card"><h2 class="h5">Fee structures</h2>
+{% for fs in structures %}<p class="mb-1">{{ fs.school_class }} · {{ fs.term.name }} · GH₵ {{ fs.amount|money }}
+<a href="{% url 'finance:fee_edit' fs.pk %}">Edit</a>
+<form method="post" action="{% url 'finance:fee_delete' fs.pk %}" data-confirm="Delete this fee structure?">{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Delete</button></form></p>
+{% empty %}<p class="text-muted">No fee structures yet.</p>{% endfor %}</div>
+<div class="card"><h2 class="h5">Recent payments</h2>
+{% for p in recent_payments %}<p class="mb-1">
+<a href="{% url 'finance:receipt' p.pk %}">{{ p.receipt_number }}</a> · {{ p.student.full_name }} · GH₵ {{ p.amount|money }}</p>
+{% empty %}<p class="text-muted">No payments recorded yet.</p>{% endfor %}</div></div>
+<div class="card"><h2 class="h5">Students with outstanding balances</h2>
+<div class="table-wrap"><table><thead><tr><th>Student</th><th>Class</th><th>Charged</th><th>Paid</th><th>Balance</th><th></th></tr></thead><tbody>
+{% for s in outstanding_students %}<tr><td>{{ s.full_name }}</td><td>{{ s.school_class }}</td>
+<td>GH₵ {{ s.fee.charged|money }}</td><td>GH₵ {{ s.fee.paid|money }}</td><td>GH₵ {{ s.fee.balance|money }}</td>
+<td><a href="{% url 'finance:payment_create' %}?student={{ s.pk }}">Record payment</a></td></tr>
+{% empty %}<tr><td colspan="6">No outstanding balances.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

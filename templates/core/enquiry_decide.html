@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ action }}{% endblock %}
+{% block heading %}{{ action }}{% endblock %}
+{% block content %}
+<div class="card">
+  <p><strong>Student:</strong> {{ enquiry.student_name }}
+     {% if enquiry.preferred_class %}· {{ enquiry.preferred_class }}{% endif %}</p>
+  <p><strong>Parent / guardian:</strong> {{ enquiry.full_name }} · {{ enquiry.phone }}</p>
+  <p class="text-muted">{{ warning }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <p><label for="reason">Reason (recorded for audit, optional)</label><br>
+    <textarea id="reason" name="reason" rows="3" maxlength="1000"></textarea></p>
+    <button class="btn btn-danger" type="submit">{{ action }}</button>
+    <a class="btn btn-outline-secondary" href="{% url 'core:enquiry_detail' enquiry.pk %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

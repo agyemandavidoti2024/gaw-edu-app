@@ -1,0 +1,35 @@
+{% extends "public/base.html" %}
+{% block title %}Application received{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Admissions</p>
+    <h1>Application received</h1>
+    <p class="lead">
+      Welcome, {{ student.full_name }}. You have been placed in
+      {{ student.school_class }} and your student portal account is ready.
+      The school office will review and confirm your admission.
+    </p>
+  </div>
+</section>
+<section class="section container narrow">
+  <div class="feature-card">
+    <h2>Save these login details now</h2>
+    <p>
+      These details are shown <strong>only once</strong>. Write them down
+      or take a screenshot before leaving this page. For security, the
+      temporary password is not stored anywhere and cannot be shown again.
+      Change it after your first login.
+    </p>
+    <p><strong>Student:</strong> {{ student.full_name }} ({{ student.student_id }})</p>
+    <p><strong>Class:</strong> {{ student.school_class }}</p>
+    <p><strong>Parent / guardian:</strong> {{ student.parent.full_name }}</p>
+    <p><strong>Username:</strong> <code>{{ username }}</code></p>
+    <p><strong>Temporary password:</strong> <code>{{ temporary_password }}</code></p>
+    <p>
+      <a class="btn btn-primary btn-lg" href="{% url 'accounts:login' %}">
+        Log in to the student portal</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

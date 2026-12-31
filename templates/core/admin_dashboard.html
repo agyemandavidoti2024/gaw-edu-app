@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load money_tags %}
+{% block title %}Administrator dashboard{% endblock %}
+{% block heading %}Good day, {{ user.get_full_name|default:user.username }}{% endblock %}
+{% block subheading %}<p class="text-muted">{{ today|date:"l, j F Y" }} · Here is what is happening at {{ school_name }}.</p>{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'students:create' %}">+ Add new student</a>
+<a class="btn btn-outline-secondary" href="{% url 'core:enquiry_list' %}">Enquiries{% if new_enquiries_count %} ({{ new_enquiries_count }} new){% endif %}</a>{% endblock %}
+{% block content %}
+<!-- A student who just applied online is announced here first, so
+     the administrator sees them without scrolling or searching. -->
+{% for e in new_applications %}{% if e.enrolled_student %}
+<div class="new-student-banner" role="status">
+<span class="pill late">New</span>
+<strong>New student added: {{ e.enrolled_student.full_name }} ({{ e.enrolled_student.school_class }})</strong>
+<span class="text-muted">{{ e.enrolled_student.student_id }} · Guardian: {{ e.full_name }}</span>
+<span class="banner-links"><a href="{% url 'students:detail' e.enrolled_student.pk %}">View student</a><a href="{% url 'core:enquiry_detail' e.pk %}">Review application</a></span>
+</div>
+{% endif %}{% endfor %}
+<div class="quick-actions">
+<a class="btn btn-outline-primary" href="{% url 'attendance:mark' %}">Mark attendance</a>
+<a class="btn btn-outline-primary" href="{% url 'examinations:enter_marks' %}">Enter marks</a>
+<a class="btn btn-outline-primary" href="{% url 'finance:payment_create' %}">Record payment</a>
+<a class="btn btn-outline-primary" href="{% url 'communications:announcement_create' %}">Publish announcement</a>
+<a class="btn btn-outline-primary" href="{% url 'reports:index' %}">Reports</a>
+</div>
+
+<!-- Newest students first: a student who just applied online is
+     visible immediately, without scrolling or searching. -->
+<div class="grid-2">
+<div class="card"><h2 class="h5">New applications{% if new_enquiries_count %} ({{ new_enquiries_count }}){% endif %}</h2>
+{% for e in new_applications %}<p class="mb-1"><span class="pill late">New</span> <a href="{% url 'core:enquiry_detail' e.pk %}">{{ e.student_name|default:e.full_name }}</a>{% if e.enrolled_student %} · {{ e.enrolled_student.school_class }} · {{ e.enrolled_student.student_id }}{% elif e.preferred_class %} · applying for {{ e.preferred_class }}{% endif %}<br><span class="text-muted">Guardian: {{ e.full_name }}{% if e.phone %} · {{ e.phone }}{% endif %}</span></p>
+{% empty %}<p class="text-muted">No new applications waiting for confirmation.</p>{% endfor %}
+<a href="{% url 'core:enquiry_list' %}">View all enquiries</a></div>
+<div class="card"><h2 class="h5">Recent registrations</h2>
+{% for s in recent_students %}<p class="mb-1">{% if forloop.first %}<span class="pill active">Newest</span> {% endif %}<a href="{% url 'students:detail' s.pk %}">{{ s.full_name }}</a> · {{ s.school_class }} · {{ s.student_id }}</p>
+{% empty %}<p class="text-muted">No students yet.</p>{% endfor %}
+<a href="{% url 'students:list' %}">View all students</a></div>
+</div>
+
+<div class="stat-grid">
+<div class="card stat-card"><div class="label">Total students</div><div class="value">{{ total_students }}</div></div>
+<div class="card stat-card"><div class="label">Teachers</div><div class="value">{{ total_teachers }}</div></div>
+<div class="card stat-card"><div class="label">Parents</div><div class="value">{{ total_parents }}</div></div>
+<div class="card stat-card"><div class="label">Classes</div><div class="value">{{ total_classes }}</div></div>
+<div class="card stat-card"><div class="label">Subjects</div><div class="value">{{ total_subjects }}</div></div>
+<div class="card stat-card">
+<div class="label">Attendance today</div>
+<div class="value">{% if attendance_rate_today is not None %}{{ attendance_rate_today }}%{% else %}—{% endif %}</div>
+</div>
+<div class="card stat-card">
+<div class="label">Fees collected</div>
+<div class="value">GH₵ {{ fees_collected|money }}</div>
+<div class="label">Outstanding GH₵ {{ fees_outstanding|money }}</div>
+</div>
+</div>
+<div class="grid-2">
+<div class="card"><h2 class="h5">Attendance, last 7 days</h2>
+{% for day in attendance_chart %}<div class="bar-row">
+<span>{{ day.label }}</span>
+<span class="bar-track">
+<span class="bar-fill" style="display:block;width:{{ day.rate }}%">
+</span>
+</span>
+<span>{{ day.rate }}%</span>
+</div>{% endfor %}
+</div>
+<div class="card"><h2 class="h5">Students per class</h2>
+{% for c in class_sizes %}<p class="mb-1"><strong>{{ c.name }}{{ c.stream }}</strong> · {{ c.students_count }} student{{ c.students_count|pluralize }}</p>
+{% empty %}<p class="text-muted">No classes yet.</p>{% endfor %}
+</div>
+</div>
+<div class="grid-2">
+<div class="card"><h2 class="h5">Announcements &amp; upcoming events</h2>
+{% for a in announcements %}<p class="mb-2">
+<strong>{{ a.title }}</strong>
+<br>
+<span class="text-muted">{{ a.get_category_display }} · {{ a.created_at|date:"j M Y" }}</span>
+</p>
+{% empty %}<p class="text-muted">No announcements yet.</p>{% endfor %}
+<a href="{% url 'communications:announcement_create' %}">Publish announcement</a></div>
+<div class="card"><h2 class="h5">Recent activity</h2>
+{% for log in recent_activity %}<p class="mb-1">{{ log.created_at|date:"j M Y H:i" }} · {{ log.action }} · {{ log.details }}{% if log.user %} · {{ log.user.username }}{% endif %}</p>
+{% empty %}<p class="text-muted">No activity recorded yet.</p>{% endfor %}</div>
+</div>
+{% endblock %}

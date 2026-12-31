@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load money_tags %}
+{% block title %}Outstanding balances report{% endblock %}
+{% block heading %}Outstanding balances report{% endblock %}
+{% block actions %}<a class="btn btn-outline-secondary" href="?format=csv">Download CSV</a>
+<button class="btn btn-primary no-print" type="button" data-print>Print</button>{% endblock %}
+{% block content %}<div class="card table-wrap"><table>
+<thead><tr><th>Student ID</th><th>Student</th><th>Class</th><th>Charged</th><th>Paid</th><th>Balance</th></tr></thead><tbody>
+{% for s,fee in rows %}<tr><td>{{ s.student_id }}</td><td>{{ s.full_name }}</td><td>{{ s.school_class }}</td>
+<td>GH₵ {{ fee.charged|money }}</td><td>GH₵ {{ fee.paid|money }}</td><td>GH₵ {{ fee.balance|money }}</td></tr>
+{% empty %}<tr><td colspan="6">No outstanding balances.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

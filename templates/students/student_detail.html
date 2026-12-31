@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load money_tags %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block heading %}{{ student.full_name }}{% endblock %}
+{% block subheading %}<p class="text-muted">{{ student.student_id }} · Class {{ student.school_class }} · {{ student.school_class.get_stage_display }}</p>{% endblock %}
+{% block actions %}
+<a class="btn btn-outline-secondary" href="{% url 'examinations:report_card' student.pk %}">Report card</a>
+{% if is_admin %}<a class="btn btn-primary" href="{% url 'students:edit' student.pk %}">Edit</a>
+<a class="btn btn-outline-secondary" href="{% url 'finance:payment_create' %}?student={{ student.pk }}">Record payment</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="grid-2">
+<div class="card">{% if student.photo %}<img class="photo" width="96" height="96" src="{{ student.photo_url }}" alt="Photo of {{ student.full_name }}">{% endif %}
+<p><strong>Date of birth:</strong> {{ student.date_of_birth|default:"—" }}</p>
+<p><strong>Gender:</strong> {{ student.get_gender_display|default:"—" }}</p>
+<p><strong>Admission date:</strong> {{ student.admission_date }}</p>
+<p><strong>Parent / guardian:</strong> {{ student.parent.full_name|default:"—" }}{% if student.parent.relationship %} ({{ student.parent.relationship }}){% endif %}{% if student.parent %} · {{ student.parent.phone }}{% if student.parent.email %} · {{ student.parent.email }}{% endif %}{% endif %}</p>
+<p><strong>Status:</strong> {% if student.is_active %}Active{% else %}Inactive{% endif %}</p>
+{% if is_admin %}<form method="post" action="{% url 'students:toggle_active' student.pk %}" data-confirm="Change this student account status?">
+{% csrf_token %}<button class="btn btn-outline-danger" type="submit">{% if student.is_active %}Deactivate{% else %}Activate{% endif %} account</button>
+</form>{% endif %}
+</div>
+<div class="card"><h2 class="h5">Academic summary</h2>
+<p>Attendance rate: {{ attendance_rate|default:"—" }}{% if attendance_rate %}%{% endif %}</p>
+<p>Average score: {{ average_score|default:"—" }}{% if average_score %}%{% endif %}</p>
+{% if is_admin %}<p>Fees charged: GH₵ {{ fee.charged|money }} · Paid: GH₵ {{ fee.paid|money }} · Balance: GH₵ {{ fee.balance|money }}</p>{% endif %}
+<h3 class="h6 mt-3">Results</h3>
+{% for r in results %}<p class="mb-1">{{ r.subject.name }} · {{ r.examination.name }} · {{ r.marks_obtained }}/{{ r.examination.max_marks }} · {{ r.grade }}</p>
+{% empty %}<p class="text-muted">No results yet.</p>{% endfor %}
+<h3 class="h6 mt-3">Recent attendance</h3>
+{% for a in attendance %}<p class="mb-1">{{ a.date }} · <span class="pill {{ a.status|lower }}">{{ a.get_status_display }}</span></p>
+{% empty %}<p class="text-muted">No attendance records yet.</p>{% endfor %}
+</div></div>
+{% endblock %}

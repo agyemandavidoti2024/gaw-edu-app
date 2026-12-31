@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Timetable{% endblock %}
+{% block heading %}Weekly timetable{% endblock %}
+{% block actions %}{% if is_admin %}<a class="btn btn-primary" href="{% url 'timetable:create' %}">+ Add entry</a>{% endif %}{% endblock %}
+{% block content %}
+<form class="toolbar" method="get"><div class="field"><label for="id_class">Class</label>
+<select id="id_class" name="class"><option value="">All visible classes</option>
+{% for c in classes %}<option value="{{ c.id }}" {% if class_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+<button class="btn btn-outline-secondary" type="submit">View</button>
+{% if current_role == "TEACHER" %}<a class="btn btn-outline-secondary" href="{% url 'timetable:view' %}?mine=1">My lessons only</a>{% endif %}</form>
+{% for code,label in days %}
+<div class="card"><h2 class="h5">{{ label }}</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Class</th>
+<th>Subject</th>
+<th>Teacher</th>
+<th>Room</th>{% if is_admin %}<th>
+</th>{% endif %}</tr>
+</thead>
+<tbody>
+{% for e in entries %}{% if e.day == code %}<tr>
+<td>{{ e.start_time|time:"H:i" }}–{{ e.end_time|time:"H:i" }}</td><td>{{ e.school_class }}</td>
+<td>{{ e.subject.name }}</td><td>{{ e.teacher.full_name|default:"—" }}</td><td>{{ e.room }}</td>
+{% if is_admin %}<td><a href="{% url 'timetable:edit' e.pk %}">Edit</a>
+<form method="post" action="{% url 'timetable:delete' e.pk %}" data-confirm="Remove this timetable entry?">
+{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Remove</button></form></td>{% endif %}</tr>{% endif %}
+{% endfor %}</tbody></table></div></div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Enrol student{% endblock %}
+{% block heading %}Enrol student{% endblock %}
+{% block subheading %}
+<p class="text-muted">
+  From the admissions application by {{ enquiry.full_name }}
+  (received {{ enquiry.created_at|date:"j M Y H:i" }}).
+  Confirm the details, choose the actual class, and enrol. The system
+  creates the student record, guardian record, enrollment and a student
+  portal login in one step.
+</p>
+{% endblock %}
+{% block content %}
+<div class="card form-card">
+  {% if enquiry.message %}
+    <p><strong>Family's message:</strong> {{ enquiry.message|linebreaksbr }}</p>
+    <hr>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary" type="submit">Enrol student and create login</button>
+      <a class="btn btn-outline-secondary" href="{% url 'core:enquiry_detail' enquiry.pk %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block content %}<div class="grid-2">
+{% if is_management %}<div class="card"><h2 class="h5">Student registration</h2><p class="text-muted">All registered students.</p>
+<a class="btn btn-primary" href="{% url 'reports:students' %}">Open report</a></div>{% endif %}
+{% if is_management %}<div class="card"><h2 class="h5">Teacher records</h2><p class="text-muted">Teachers and assignments.</p>
+<a class="btn btn-primary" href="{% url 'reports:teachers' %}">Open report</a></div>{% endif %}
+<div class="card"><h2 class="h5">Attendance</h2><p class="text-muted">Attendance by class and record.</p>
+<a class="btn btn-primary" href="{% url 'reports:attendance' %}">Open report</a></div>
+<div class="card"><h2 class="h5">Academic performance</h2><p class="text-muted">Results and subject averages.</p>
+<a class="btn btn-primary" href="{% url 'reports:performance' %}">Open report</a></div>
+{% if is_management %}<div class="card"><h2 class="h5">Fee payments</h2><p class="text-muted">Payments received.</p>
+<a class="btn btn-primary" href="{% url 'reports:finance' %}">Open report</a></div>{% endif %}
+{% if is_management %}<div class="card"><h2 class="h5">Outstanding balances</h2><p class="text-muted">Students who still owe fees.</p>
+<a class="btn btn-primary" href="{% url 'reports:outstanding' %}">Open report</a></div>{% endif %}
+</div>{% endblock %}

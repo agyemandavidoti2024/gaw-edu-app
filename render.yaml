@@ -1,0 +1,52 @@
+# Render Blueprint for G.A.W EDU APP.
+# In Render: New -> Blueprint -> connect the GitHub repository that
+# contains this file. Render reads this file and creates the web
+# service and PostgreSQL database below.
+# Check current plan limits and pricing on render.com before choosing
+# a plan; free services may sleep when idle and free databases may
+# expire, which is fine for a presentation link but not for real
+# school records.
+services:
+  - type: web
+    name: gaw-edu-app
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gaw-edu-app-db
+          property: connectionString
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: TRUST_PROXY_SSL_HEADER
+        value: "True"
+      - key: DATABASE_SSLMODE
+        value: require
+      # Seeding is OFF by default. For a first demo deploy, set
+      # SEED_INITIAL_DATA=true AND set strong SAMPLE_*_PASSWORD
+      # values below in the Render dashboard; the seed refuses known
+      # sample passwords in production. Turn seeding off afterwards.
+      - key: SEED_INITIAL_DATA
+        value: "false"
+      - key: SAMPLE_ADMIN_PASSWORD
+        sync: false
+      - key: SAMPLE_SCHOOLADMIN_PASSWORD
+        sync: false
+      - key: SAMPLE_TEACHER1_PASSWORD
+        sync: false
+      - key: SAMPLE_STUDENT1_PASSWORD
+        sync: false
+      - key: SAMPLE_PARENT1_PASSWORD
+        sync: false
+
+databases:
+  - name: gaw-edu-app-db
+    plan: free

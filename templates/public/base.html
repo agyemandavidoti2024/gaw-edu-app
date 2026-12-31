@@ -1,0 +1,80 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Home{% endblock %} · {{ school_name }}</title>
+<meta name="description" content="{{ school_profile.tagline }}">
+<link rel="icon" href="{% static 'img/gaw-school-logo.png' %}">
+<link href="{% static 'css/app.css' %}?v=4" rel="stylesheet">
+<style>:root{--primary:{{ school_profile.primary_color }};--accent:{{ school_profile.accent_color }};}</style>
+</head>
+<body class="public-body">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="public-header">
+  <a class="public-brand" href="{% url 'core:home' %}">
+    {% if school_profile.logo %}
+        <img class="logo-img" width="54" height="54" src="{{ school_profile.logo.url }}" alt="{{ school_name }} logo">
+      {% else %}
+        <img class="logo-img" width="54" height="54" src="{% static 'img/gaw-school-logo.png' %}" alt="{{ school_name }} logo">
+      {% endif %}
+    <span><strong>{{ school_name }}</strong>{% if school_profile.motto %}<small>{{ school_profile.motto }}</small>{% endif %}</span>
+  </a>
+  <button class="btn btn-outline-secondary public-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="public-nav" aria-label="Open menu">Menu</button>
+  <nav class="public-nav" id="public-nav" aria-label="Main navigation">
+    <a href="{% url 'core:home' %}">Home</a>
+    <a href="{% url 'core:about' %}">About</a>
+    <a href="{% url 'core:academics' %}">Academics</a>
+    <a href="{% url 'core:admissions' %}">Admissions</a>
+    <a href="{% url 'core:news_events' %}">News &amp; Events</a>
+    <a href="{% url 'core:contact' %}">Contact</a>
+    <a class="btn btn-outline-primary nav-apply" href="{% url 'core:admissions' %}">Apply</a>
+    {% if user.is_authenticated %}
+      <a class="btn btn-accent" href="{% url 'core:dashboard' %}">My Portal</a>
+    {% else %}
+      <a class="btn btn-accent" href="{% url 'accounts:login' %}">Portal Login</a>
+    {% endif %}
+  </nav>
+</header>
+<main id="main">
+  {% if messages %}<div class="container">
+<ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
+</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="public-footer">
+  <div class="container footer-grid">
+    <div>
+      {% if school_profile.logo %}
+        <img class="logo-img footer-logo" width="72" height="72" src="{{ school_profile.logo.url }}" alt="{{ school_name }} logo">
+      {% else %}
+        <img class="logo-img footer-logo" width="72" height="72" src="{% static 'img/gaw-school-logo.png' %}" alt="{{ school_name }} logo">
+      {% endif %}
+      <strong>{{ school_name }}</strong>
+      <p>{{ school_profile.tagline }}</p>
+      {% if school_profile.address %}<p>{{ school_profile.address }}</p>{% endif %}
+      {% if school_profile.phone %}<p><a href="tel:{{ school_profile.phone }}">{{ school_profile.phone }}</a></p>{% endif %}
+      {% if school_profile.email %}<p><a href="mailto:{{ school_profile.email }}">{{ school_profile.email }}</a></p>{% endif %}
+    </div>
+    <div><strong>Explore</strong>
+      <p><a href="{% url 'core:about' %}">About the school</a><br>
+      <a href="{% url 'core:academics' %}">Academics</a><br>
+      <a href="{% url 'core:admissions' %}">Admissions</a><br>
+      <a href="{% url 'core:news_events' %}">News &amp; Events</a></p>
+    </div>
+    <div><strong>School Portal</strong>
+      <p>{{ platform_name }}</p>
+      <p>Students, parents, teachers and administrators sign in securely.</p>
+      <p><a class="btn btn-accent" href="{% url 'accounts:login' %}">Portal Login</a></p>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    © {% now "Y" %} {{ school_name }}. All rights reserved.
+    <span class="photo-credits">Illustrative photos via
+      <a href="https://www.pexels.com" rel="noopener">Pexels</a>:
+      Kwaku Griffin, Andy Coffie, Zeal Creative Studios, Obibini Kobby.</span>
+  </div>
+</footer>
+<script src="{% static 'js/app.js' %}?v=4"></script>
+</body>
+</html>

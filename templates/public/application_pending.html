@@ -1,0 +1,21 @@
+{% extends "public/base.html" %}
+{% block title %}Application received{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Admissions</p>
+    <h1>Application received</h1>
+    <p class="lead">Thank you. The application for {{ student.full_name }}
+      ({{ student.school_class }}) is now with the school office for review.</p>
+  </div>
+</section>
+<section class="section container narrow">
+  <div class="feature-card">
+    <h2>What happens next?</h2>
+    <p>The school office will review the application and contact the
+      parent/guardian. Student portal login details are issued only
+      after admission is confirmed, so there is nothing to save on
+      this page.</p>
+  </div>
+</section>
+{% endblock %}

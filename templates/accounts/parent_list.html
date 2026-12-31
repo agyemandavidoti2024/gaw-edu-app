@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Parents{% endblock %}
+{% block heading %}Parents &amp; guardians{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'accounts:parent_create' %}">+ Add parent</a>{% endblock %}
+{% block content %}
+<form class="toolbar" method="get"><div class="field"><label for="id_q">Search</label>
+<input id="id_q" name="q" value="{{ query }}" placeholder="Name, phone or email"></div>
+<button class="btn btn-outline-secondary" type="submit">Search</button></form>
+<div class="card table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Children</th><th>Login</th><th></th></tr></thead>
+<tbody>{% for parent in parents %}<tr><td>{{ parent.full_name }}</td><td>{{ parent.phone }}</td><td>{{ parent.email }}</td>
+<td>{% for child in parent.children.all %}{{ child.full_name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+<td>{{ parent.user.username|default:"No login" }}</td>
+<td><a href="{% url 'accounts:parent_edit' parent.pk %}">Edit</a>
+{% if not parent.user %}<form method="post" action="{% url 'accounts:parent_invite' parent.pk %}">{% csrf_token %}<button class="btn btn-link p-0" type="submit">Create login</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6">No parents found.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

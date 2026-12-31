@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Enquiries{% endblock %}
+{% block heading %}Public enquiries{% endblock %}
+{% block subheading %}<p class="text-muted">{{ new_count }} new enquir{{ new_count|pluralize:"y,ies" }} awaiting attention.</p>{% endblock %}
+{% block content %}
+<form class="toolbar" method="get">
+  <div class="field"><label for="kind">Type</label>
+    <select id="kind" name="kind"><option value="">All</option>
+      <option value="ADMISSIONS" {% if kind == "ADMISSIONS" %}selected{% endif %}>Admissions</option>
+      <option value="CONTACT" {% if kind == "CONTACT" %}selected{% endif %}>Contact</option></select></div>
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status"><option value="">All</option>
+      <option value="NEW" {% if status == "NEW" %}selected{% endif %}>New</option>
+      <option value="HANDLED" {% if status == "HANDLED" %}selected{% endif %}>Handled</option>
+      <option value="ENROLLED" {% if status == "ENROLLED" %}selected{% endif %}>Admitted / confirmed</option></select></div>
+  <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+<div class="card"><div class="table-wrap"><table>
+<thead><tr><th>Received</th><th>Type</th><th>From</th><th>Subject / class</th><th>Status</th><th></th></tr></thead>
+<tbody>
+{% for e in enquiries %}<tr>
+  <td>{{ e.created_at|date:"j M Y H:i" }}</td><td>{{ e.get_kind_display }}</td>
+  <td>{% if e.student_name %}{{ e.student_name }}<br><span class="text-muted">Guardian: </span>{% endif %}{{ e.full_name }}<br><span class="text-muted">{{ e.email }}{% if e.phone %} · {{ e.phone }}{% endif %}</span></td>
+  <td>{{ e.subject|default:e.preferred_class|default:"—" }}</td>
+  <td><span class="pill {% if e.status == 'NEW' %}late{% else %}active{% endif %}">{{ e.get_status_display }}</span></td>
+  <td><a href="{% url 'core:enquiry_detail' e.pk %}">View</a></td></tr>
+{% empty %}<tr><td colspan="6">No enquiries match this filter.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

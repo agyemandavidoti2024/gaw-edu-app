@@ -1,0 +1,224 @@
+{% extends "public/base.html" %}
+{% load static %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+{# ---------- Hero: full-width school picture with headline over it ---------- #}
+<section class="hero">
+  <!-- Landing picture: an illustrative stock photo (see
+       docs/photo-credits.md), not G.A.W School's actual students or
+       campus. A real school photo uploaded in Portal -> School
+       settings replaces it automatically. -->
+  {% if school_profile.hero_image %}
+    <img class="hero-photo" src="{{ school_profile.hero_image.url }}"
+         alt="School life at {{ school_name }}" width="1600" height="900"
+         fetchpriority="high">
+  {% else %}
+    <img class="hero-photo" src="{% static 'img/landing-hero.webp' %}"
+         alt="Schoolchildren in uniform smiling and raising their hands in a classroom"
+         width="1600" height="1065" fetchpriority="high">
+  {% endif %}
+  <div class="hero-overlay" aria-hidden="true"></div>
+  <div class="container hero-content">
+    <p class="eyebrow hero-eyebrow">Welcome to {{ school_name }}</p>
+    <h1>{{ school_profile.tagline }}</h1>
+    {% if school_profile.motto %}
+      <p class="hero-motto">{{ school_profile.motto }}</p>
+    {% endif %}
+    <p class="lead hero-lead">{{ school_profile.introduction }}</p>
+    <p class="hero-actions">
+      <a class="btn btn-accent btn-lg" href="{% url 'core:admissions' %}">Apply / Enquire</a>
+      <a class="btn btn-light btn-lg" href="{% url 'accounts:login' %}">Portal Login</a>
+    </p>
+  </div>
+  <div class="hero-strip-wrap">
+    <div class="container">
+      <p class="hero-strip">
+        <span>Basic 1 to SHS 3</span>
+        <span>{% if school_profile.admissions_open %}Admissions enquiries open{% else %}Admissions information available{% endif %}</span>
+        <span>Secure school portal</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+{# ---------- Welcome ---------- #}
+<section class="section container welcome-grid">
+  <div>
+    <p class="eyebrow">Welcome</p>
+    <h2>One school, from Basic 1 to SHS 3</h2>
+    <p class="lead welcome-lead">{{ school_profile.academics_text }}</p>
+    <p>
+      <a class="btn btn-primary" href="{% url 'core:about' %}">About the school</a>
+      <a class="btn btn-outline-primary" href="{% url 'core:academics' %}">Explore academics</a>
+    </p>
+  </div>
+  <figure class="welcome-photo">
+    <img src="{% static 'img/welcome-students.webp' %}" width="1000" height="714"
+         loading="lazy"
+         alt="Older school students in uniform smiling at the classroom door">
+  </figure>
+</section>
+<section class="container welcome-points-section">
+  <ul class="welcome-points">
+    <li>
+      <span class="point-mark" aria-hidden="true">1</span>
+      <div>
+        <strong>Four clear stages</strong>
+        <p>Lower Primary, Upper Primary, Junior High School and Senior
+           High School, each with its own classes and subjects.</p>
+      </div>
+    </li>
+    <li>
+      <span class="point-mark" aria-hidden="true">2</span>
+      <div>
+        <strong>Admissions made simple</strong>
+        <p>Apply online for any class from Basic 1 to SHS 3 and the
+           school office follows up on your application.</p>
+      </div>
+    </li>
+    <li>
+      <span class="point-mark" aria-hidden="true">3</span>
+      <div>
+        <strong>A secure portal for everyone</strong>
+        <p>Students, parents, teachers and administrators each sign in
+           to see only the information meant for them.</p>
+      </div>
+    </li>
+  </ul>
+</section>
+
+{# ---------- Stages and subjects (real data, no internal records) ---------- #}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Basic 1 to SHS 3</p>
+      <h2>Our stages of learning</h2>
+      <p class="section-sub">What learners study at each stage of the school.</p>
+    </div>
+    <div class="stage-grid">
+      {% for group in stage_groups %}
+        <article class="feature-card stage-card">
+          <p class="stage-range">{{ group.class_range }}</p>
+          <h3>{{ group.title }}</h3>
+          <p>{{ group.description }}</p>
+          {% if group.classes %}
+            <p class="stage-classes">Classes: {{ group.classes|join:", " }}</p>
+          {% endif %}
+          {% if group.subjects %}
+            <div class="chip-row">
+              {% for subject in group.subjects %}
+                <span class="chip chip-outline">{{ subject }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+    <p class="text-muted">
+      See the subjects taught at each stage on the
+      <a href="{% url 'core:academics' %}">Academics page</a>.
+    </p>
+  </div>
+</section>
+
+{# ---------- Discover ---------- #}
+<section class="section container">
+  <div class="section-head">
+    <p class="eyebrow">Discover</p>
+    <h2>Learning with structure and care</h2>
+  </div>
+  <div class="feature-grid">
+    <article class="feature-card discover-card">
+      <img class="card-photo" src="{% static 'img/feature-stem.webp' %}"
+           width="800" height="534" loading="lazy"
+           alt="Children working together on an electronics project">
+      <h3>Academic programmes</h3>
+      <p>{{ school_profile.academics_text|truncatewords:28 }}</p>
+      <a href="{% url 'core:academics' %}">Explore academics &rarr;</a>
+    </article>
+    <article class="feature-card discover-card">
+      <img class="card-photo" src="{% static 'img/feature-school-life.webp' %}"
+           width="800" height="635" loading="lazy"
+           alt="Young schoolchildren in uniform laughing together outdoors">
+      <h3>School life &amp; activities</h3>
+      <p>{{ school_profile.activities_text|truncatewords:28 }}</p>
+      <a href="{% url 'core:news_events' %}">See news &amp; events &rarr;</a>
+    </article>
+    <article class="feature-card discover-card admissions-card">
+      <p class="admissions-card-mark" aria-hidden="true">Apply</p>
+      <h3>Admissions</h3>
+      <p>{{ school_profile.admissions_text|truncatewords:28 }}</p>
+      <a href="{% url 'core:admissions' %}">Start an application &rarr;</a>
+    </article>
+  </div>
+</section>
+
+{# ---------- Admissions call to action ---------- #}
+<section class="cta">
+  <div class="container cta-grid">
+    <div>
+      <p class="eyebrow cta-eyebrow">Join {{ school_name }}</p>
+      <h2>{% if school_profile.admissions_open %}Admissions enquiries are open{% else %}Admissions information{% endif %}</h2>
+      <p>{{ school_profile.admissions_text }}</p>
+    </div>
+    <p class="cta-actions">
+      <a class="btn btn-accent btn-lg" href="{% url 'core:admissions' %}">Apply now</a>
+      <a class="btn btn-light btn-lg" href="{% url 'core:contact' %}">Contact the office</a>
+    </p>
+  </div>
+</section>
+
+{# ---------- Latest public news ---------- #}
+<section class="section container">
+  <div class="section-head">
+    <p class="eyebrow">Latest</p>
+    <h2>News &amp; announcements</h2>
+  </div>
+  <div class="feature-grid">
+    {% for item in news %}
+      <article class="feature-card news-card">
+        <p class="news-meta">
+          <span class="news-category">{{ item.get_category_display }}</span>
+          <span>{% if item.event_date %}{{ item.event_date|date:"j M Y" }}{% else %}{{ item.created_at|date:"j M Y" }}{% endif %}</span>
+        </p>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.body|truncatewords:30 }}</p>
+      </article>
+    {% empty %}
+      <article class="feature-card news-card">
+        <h3>No public announcements yet</h3>
+        <p>News and events published by the school office will appear here.</p>
+      </article>
+    {% endfor %}
+  </div>
+  <p><a href="{% url 'core:news_events' %}">View all news &amp; events &rarr;</a></p>
+</section>
+
+{# ---------- Contact (only details the school has entered) ---------- #}
+<section class="section section-alt">
+  <div class="container contact-grid">
+    <div>
+      <p class="eyebrow">Contact</p>
+      <h2>Talk to the school office</h2>
+      <p class="lead welcome-lead">{{ school_profile.contact_text }}</p>
+      <p><a class="btn btn-primary" href="{% url 'core:contact' %}">Contact us</a></p>
+    </div>
+    {% if school_profile.address or school_profile.phone or school_profile.email %}
+      <div class="feature-card contact-card">
+        {% if school_profile.address %}
+          <p><strong>Address</strong><br>{{ school_profile.address }}</p>
+        {% endif %}
+        {% if school_profile.phone %}
+          <p><strong>Phone</strong><br>
+             <a href="tel:{{ school_profile.phone }}">{{ school_profile.phone }}</a></p>
+        {% endif %}
+        {% if school_profile.email %}
+          <p><strong>Email</strong><br>
+             <a href="mailto:{{ school_profile.email }}">{{ school_profile.email }}</a></p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

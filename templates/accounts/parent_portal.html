@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}My children{% endblock %}
+{% block heading %}My children{% endblock %}
+{% block content %}<div class="grid-2">
+{% for child in children %}<div class="card"><h2 class="h5">{{ child.full_name }}</h2>
+<p class="text-muted">{{ child.student_id }} · {{ child.school_class }}</p>
+<a class="btn btn-primary" href="{% url 'accounts:child_detail' child.pk %}">View progress</a>
+<a class="btn btn-outline-secondary" href="{% url 'examinations:report_card' child.pk %}">Report card</a></div>
+{% empty %}<div class="card">No children are linked to your account yet. Please contact the school office.</div>{% endfor %}
+</div>{% endblock %}

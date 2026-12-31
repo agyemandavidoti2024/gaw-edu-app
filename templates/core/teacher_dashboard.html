@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Teacher dashboard{% endblock %}
+{% block heading %}Teacher dashboard{% endblock %}
+{% block subheading %}<p class="text-muted">{{ today|date:"l, j F Y" }}</p>{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'attendance:mark' %}">Mark attendance</a>
+<a class="btn btn-outline-secondary" href="{% url 'examinations:enter_marks' %}">Enter marks</a>{% endblock %}
+{% block content %}
+{% for s in new_students %}
+<div class="new-student-banner" role="status">
+<span class="pill late">New</span>
+<strong>New student added: {{ s.full_name }} ({{ s.school_class }})</strong>
+<span class="text-muted">{{ s.student_id }} · joined your class through an online application</span>
+<span class="banner-links"><a href="{% url 'students:detail' s.pk %}">View student</a><a href="{% url 'academics:class_detail' s.school_class.pk %}">Class roster</a></span>
+</div>
+{% endfor %}
+{% if not teacher %}<div class="card">Your account is not linked to a teacher record yet. Please contact the administrator.</div>{% endif %}
+<div class="stat-grid">
+<div class="card stat-card"><div class="label">My assignments</div><div class="value">{{ assignments|length }}</div></div>
+<div class="card stat-card"><div class="label">Students in my classes</div><div class="value">{{ student_count }}</div></div>
+<div class="card stat-card"><div class="label">Classes in my charge</div><div class="value">{{ classes_in_charge|length }}</div></div>
+</div>
+<div class="grid-2">
+<div class="card"><h2 class="h5">My classes &amp; subjects</h2>
+{% for c in classes_in_charge %}<p class="mb-1"><strong>Class teacher:</strong> <a href="{% url 'academics:class_detail' c.pk %}">{{ c }}</a> · {{ c.get_stage_display }}</p>{% endfor %}
+{% for a in assignments %}<p class="mb-1"><a href="{% url 'academics:class_detail' a.school_class.pk %}">{{ a.school_class }}</a> · {{ a.subject.name }} · {{ a.periods_per_week }} periods/week</p>
+{% endfor %}{% if not assignments and not classes_in_charge %}<p class="text-muted">No classes assigned yet. The administrator assigns classes and subjects.</p>{% endif %}
+<p class="mt-3"><a href="{% url 'students:list' %}">Students in my classes</a> · <a href="{% url 'timetable:view' %}?mine=1">My timetable</a></p></div>
+<div class="card"><h2 class="h5">My timetable</h2>
+{% for e in timetable %}<p class="mb-1">{{ e.get_day_display }} {{ e.start_time|time:"H:i" }} · {{ e.school_class }} · {{ e.subject.name }}</p>
+{% empty %}<p class="text-muted">No timetable entries yet.</p>{% endfor %}</div>
+</div>
+<div class="card"><h2 class="h5">Announcements</h2>
+{% for a in announcements %}<p class="mb-2"><strong>{{ a.title }}</strong><br>{{ a.body|truncatewords:30 }}</p>
+{% empty %}<p class="text-muted">No announcements.</p>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "public/base.html" %}
+{% block title %}Academics{% endblock %}
+
+{% block content %}
+<!-- Page heading -->
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Academics</p>
+    <h1>Basic 1 to SHS 3</h1>
+    <p class="lead">{{ school_profile.academics_text }}</p>
+  </div>
+</section>
+
+<!-- The four school stages, with the classes recorded in the portal -->
+<section class="section container">
+  <h2>Our stages</h2>
+  <div class="stage-grid">
+    {% for group in stage_groups %}
+      <article class="feature-card">
+        <p class="eyebrow">{{ group.class_range }}</p>
+        <h3>{{ group.title }}</h3>
+        <p>{{ group.description }}</p>
+        {% if group.classes %}
+          <h4>Classes</h4>
+          <div class="chip-row">
+            {% for class_name in group.classes %}
+              <span class="chip chip-outline">{{ class_name }}</span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">Classes will be published here once they are set up in the portal.</p>
+        {% endif %}
+        {% if group.subjects %}
+          <h4>Subjects at this stage</h4>
+          <div class="chip-row">
+            {% for subject in group.subjects %}
+              <span class="chip">{{ subject }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+  <p class="text-muted">
+    Senior High School elective programmes are confirmed by the school
+    office. The subjects shown at each stage are the subjects currently
+    recorded in the system and can be updated by administrators in
+    the portal. Teacher assignments are internal and are not published.
+  </p>
+
+</section>
+{% endblock %}

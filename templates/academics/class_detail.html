@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ school_class }}{% endblock %}
+{% block heading %}{{ school_class }}{% endblock %}
+{% block subheading %}<p class="text-muted">{{ school_class.get_stage_display }}{% if school_class.room %} · {{ school_class.room }}{% endif %}</p>{% endblock %}
+{% block actions %}{% if is_admin %}<a class="btn btn-primary" href="{% url 'academics:class_edit' school_class.pk %}">Edit class</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="grid-2">
+<div class="card"><h2 class="h5">Students in {{ school_class }} ({{ students|length }})</h2>
+{% for s in students %}<p class="mb-1">{% if s.applied_online %}<span class="pill late">New</span> {% endif %}<a href="{% url 'students:detail' s.pk %}">{{ s.full_name }}</a> · {{ s.student_id }}</p>
+{% empty %}<p class="text-muted">No active students in this class.</p>{% endfor %}{% if is_admin %}<p class="mt-3"><a class="btn btn-primary" href="{% url 'students:create' %}?class={{ school_class.pk }}">+ Register student in {{ school_class }}</a></p>{% endif %}</div>
+<div class="card"><h2 class="h5">Subjects &amp; teachers</h2>
+{% for cs in class_subjects %}<p class="mb-1">{{ cs.subject.name }} · {{ cs.teacher.full_name|default:"Unassigned" }} · {{ cs.periods_per_week }} periods/week</p>
+{% empty %}<p class="text-muted">No subjects assigned yet.</p>{% endfor %}
+{% if is_admin %}<p class="mt-3"><a href="{% url 'academics:assignment_create' %}">Add assignment</a></p>{% endif %}</div>
+</div>
+{% if is_admin %}<div class="card"><h2 class="h5">Promote students</h2>
+<p class="text-muted">Move all active students in {{ school_class }} to another class.</p>
+<form class="toolbar" method="post" action="{% url 'academics:class_promote' school_class.pk %}" data-confirm="Promote all active students to the selected class?">
+{% csrf_token %}<div class="field"><label for="id_target_class">Target class</label><select id="id_target_class" name="target_class" required>
+{% for c in all_classes %}<option value="{{ c.id }}">{{ c }}</option>{% endfor %}</select></div>
+<button class="btn btn-outline-primary" type="submit">Promote</button></form>
+<form method="post" action="{% url 'academics:class_delete' school_class.pk %}" data-confirm="Delete this class? This only works when it has no students.">
+{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Delete class</button></form></div>{% endif %}
+{% endblock %}

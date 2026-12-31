@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}User accounts{% endblock %}
+{% block heading %}User accounts{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'accounts:user_create_admin' %}">+ New School Administrator</a>{% endblock %}
+{% block content %}
+<div class="card table-wrap"><table>
+<thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Active</th><th>Must change password</th><th></th></tr></thead>
+<tbody>
+{% for u in users %}<tr>
+<td>{{ u.username }}{% if u.is_superuser %} (superuser){% endif %}</td>
+<td>{{ u.get_full_name|default:"—" }}</td>
+<td>{{ u.profile.get_role_display|default:"No role" }}</td>
+<td>{{ u.is_active|yesno:"Yes,No" }}</td>
+<td>{{ u.profile.must_change_password|yesno:"Yes,No" }}</td>
+<td>
+<form method="post" action="{% url 'accounts:user_toggle' u.pk %}" data-confirm="Change this account's active status?">{% csrf_token %}
+<button class="btn btn-link p-0" type="submit">{{ u.is_active|yesno:"Deactivate,Activate" }}</button></form>
+<form method="post" action="{% url 'accounts:user_reset' u.pk %}" data-confirm="Reset this user's password? A new temporary password will be shown once.">{% csrf_token %}
+<button class="btn btn-link p-0" type="submit">Reset password</button></form>
+</td></tr>
+{% empty %}<tr><td colspan="6">No users yet.</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="text-muted">Password resets and status changes are recorded in the audit log. Temporary passwords are shown once and must be changed at first login in production.</p>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Classes{% endblock %}
+{% block heading %}Classes{% endblock %}
+
+{% block actions %}
+  {% if is_management %}<a class="btn btn-primary" href="{% url 'academics:class_create' %}">+ Create class</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Filter classes by school stage -->
+<nav class="filter-row" aria-label="Filter classes by stage">
+  <a href="{% url 'academics:class_list' %}"
+     {% if not selected_stage %}class="active"{% endif %}>All stages</a>
+  {% for value, label in stages %}
+    <a href="?stage={{ value }}"
+       {% if selected_stage == value %}class="active"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<!-- Classes grouped by stage, in Basic 1 to SHS 3 order -->
+{% for group in grouped_classes %}
+  <h2 class="h4">{{ group.label }}</h2>
+  <div class="grid-2">
+    {% for school_class in group.classes %}
+      <div class="card">
+        <h3 class="h5">
+          <a href="{% url 'academics:class_detail' school_class.pk %}">{{ school_class }}</a>
+        </h3>
+        <p class="text-muted">
+          {{ school_class.students_count }} / {{ school_class.capacity }} students
+          {% if school_class.room %} · {{ school_class.room }}{% endif %}
+        </p>
+        <p>Class teacher: {{ school_class.class_teacher.full_name|default:"Not assigned" }}</p>
+      </div>
+    {% endfor %}
+  </div>
+{% empty %}
+  <div class="card">No classes yet for this stage.</div>
+{% endfor %}
+{% endblock %}

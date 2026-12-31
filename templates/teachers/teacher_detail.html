@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ teacher.full_name }}{% endblock %}
+{% block heading %}{{ teacher.full_name }}{% endblock %}
+{% block subheading %}<p class="text-muted">{{ teacher.staff_id }} · {{ teacher.qualification }}</p>{% endblock %}
+{% block actions %}{% if is_management %}<a class="btn btn-primary" href="{% url 'teachers:edit' teacher.pk %}">Edit</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="grid-2">
+<div class="card">{% if teacher.photo %}<img class="photo" width="96" height="96" src="{{ teacher.photo_url }}" alt="Photo of {{ teacher.full_name }}">{% endif %}
+{% if can_see_contact %}<p><strong>Email:</strong> {{ teacher.email|default:"—" }}</p>
+<p><strong>Phone:</strong> {{ teacher.phone|default:"—" }}</p>{% endif %}
+<p><strong>Date joined:</strong> {{ teacher.date_joined|default:"—" }}</p>
+<p><strong>Status:</strong> {% if teacher.is_active %}Active{% else %}Inactive{% endif %}</p>
+{% if is_management %}<form method="post" action="{% url 'teachers:toggle_active' teacher.pk %}" data-confirm="Change this teacher account status?">
+{% csrf_token %}<button class="btn btn-outline-danger" type="submit">{% if teacher.is_active %}Deactivate{% else %}Activate{% endif %} account</button>
+</form>{% endif %}
+</div>
+<div class="card"><h2 class="h5">Teaching responsibilities</h2>
+{% for a in assignments %}<p class="mb-1">{{ a.school_class }} · {{ a.subject.name }} · {{ a.periods_per_week }} periods/week</p>
+{% empty %}<p class="text-muted">No assignments yet.</p>{% endfor %}
+<h3 class="h6 mt-3">Classes in charge</h3>
+{% for c in classes_in_charge %}<p class="mb-1">{{ c }}</p>{% empty %}<p class="text-muted">None.</p>{% endfor %}
+<h3 class="h6 mt-3">Timetable</h3>
+{% for e in timetable %}<p class="mb-1">{{ e.get_day_display }} {{ e.start_time|time:"H:i" }} · {{ e.school_class }} · {{ e.subject.name }}</p>
+{% empty %}<p class="text-muted">No timetable entries.</p>{% endfor %}</div>
+</div>
+{% endblock %}

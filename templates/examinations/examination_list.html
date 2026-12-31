@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Examinations{% endblock %}
+{% block heading %}Examinations{% endblock %}
+{% block actions %}{% if is_admin %}<a class="btn btn-primary" href="{% url 'examinations:create' %}">+ Create examination</a>{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'examinations:enter_marks' %}">Enter marks</a>{% endblock %}
+{% block content %}<div class="card table-wrap"><table>
+<thead><tr><th>Examination</th><th>Term</th><th>Dates</th><th>Max marks</th><th>Results</th></tr></thead><tbody>
+{% for e in examinations %}<tr><td>{{ e.name }}</td><td>{{ e.term }}</td>
+<td>{{ e.start_date|default:"—" }} to {{ e.end_date|default:"—" }}</td><td>{{ e.max_marks }}</td><td>{{ e.results.count }}{% if not e.is_published %} (unpublished){% endif %}</td>
+{% if is_admin %}<td><a href="{% url 'examinations:edit' e.pk %}">Edit</a>
+<form method="post" action="{% url 'examinations:delete' e.pk %}" data-confirm="Delete this examination?">{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Delete</button></form></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="5">No examinations yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

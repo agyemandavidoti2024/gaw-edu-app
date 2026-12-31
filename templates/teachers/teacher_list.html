@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Teachers{% endblock %}
+{% block heading %}Teachers{% endblock %}
+{% block actions %}{% if is_management %}<a class="btn btn-primary" href="{% url 'teachers:create' %}">+ Register teacher</a>{% endif %}{% endblock %}
+{% block content %}
+<form class="toolbar" method="get"><div class="field"><label for="id_q">Search</label>
+<input id="id_q" name="q" value="{{ query }}" placeholder="Name or staff ID"></div>
+<button class="btn btn-outline-secondary" type="submit">Search</button></form>
+<div class="card table-wrap"><table><thead><tr><th>Staff ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Assignments</th><th>Status</th></tr></thead><tbody>
+{% for t in teachers %}<tr><td>{{ t.staff_id }}</td><td><a href="{% url 'teachers:detail' t.pk %}">{{ t.full_name }}</a></td>
+<td>{% if is_management %}{{ t.email }}{% else %}—{% endif %}</td><td>{% if is_management %}{{ t.phone }}{% else %}—{% endif %}</td><td>{{ t.teaching_assignments.count }}</td>
+<td><span class="pill {% if t.is_active %}active{% else %}inactive{% endif %}">{% if t.is_active %}Active{% else %}Inactive{% endif %}</span></td></tr>
+{% empty %}<tr><td colspan="6">No teachers found.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

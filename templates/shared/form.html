@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %}>
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if login_form %}
+      <hr><h2 class="h5">Login account (optional)</h2>
+      <p class="text-muted">{{ login_help|default:"Create a username and password so this person can sign in." }}</p>
+      {{ login_form.as_p }}
+    {% endif %}
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-outline-secondary" href="{% url back_url %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

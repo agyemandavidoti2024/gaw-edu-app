@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}New School Administrator{% endblock %}
+{% block heading %}New School Administrator{% endblock %}
+{% block content %}
+<div class="card form-card">
+<form method="post">{% csrf_token %}
+<p><label for="id_username">Username</label><br><input id="id_username" name="username" required maxlength="150"></p>
+<p><label for="id_first">First name</label><br><input id="id_first" name="first_name" maxlength="150"></p>
+<p><label for="id_last">Last name</label><br><input id="id_last" name="last_name" maxlength="150"></p>
+<p><label for="id_email">Email (optional)</label><br><input id="id_email" name="email" type="email"></p>
+<p class="text-muted">A temporary password is generated and shown once. The administrator must change it at first login in production.</p>
+<button class="btn btn-primary" type="submit">Create administrator</button>
+<a class="btn btn-outline-secondary" href="{% url 'accounts:user_list' %}">Cancel</a>
+</form></div>
+{% endblock %}

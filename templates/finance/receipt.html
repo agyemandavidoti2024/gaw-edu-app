@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% load money_tags %}
+{% block title %}Receipt {{ payment.receipt_number }}{% endblock %}
+{% block heading %}Payment receipt{% endblock %}
+{% block actions %}<button class="btn btn-primary no-print" type="button" data-print>Print receipt</button>{% endblock %}
+{% block content %}<div class="card">
+{% if school_profile.logo %}
+  <img class="logo-img document-logo" width="88" height="88" src="{{ school_profile.logo.url }}" alt="{{ school_name }} logo">
+{% else %}
+  <img class="logo-img document-logo" width="88" height="88" src="{% static 'img/gaw-school-logo.png' %}" alt="{{ school_name }} logo">
+{% endif %}
+<h2 class="h4 text-center">{{ school_name }}</h2>
+{% if school_profile.motto %}<p class="text-center text-muted">{{ school_profile.motto }}</p>{% endif %}
+<p class="text-center text-muted">Official fee payment receipt</p>
+<p><strong>Receipt number:</strong> {{ payment.receipt_number }}</p>
+<p><strong>Date:</strong> {{ payment.payment_date }}</p>
+<p><strong>Student:</strong> {{ payment.student.full_name }} ({{ payment.student.student_id }}) · {{ payment.student.school_class }}</p>
+<p><strong>Fee:</strong> {{ payment.fee_structure.term }} · GH₵ {{ payment.fee_structure.amount|money }}</p>
+<p><strong>Amount paid:</strong> GH₵ {{ payment.amount|money }} via {{ payment.get_method_display }}</p>
+{% if payment.reference %}<p><strong>Reference:</strong> {{ payment.reference }}</p>{% endif %}
+<p><strong>Balance for this fee:</strong> GH₵ {{ fee.balance|money }}</p>
+<p><strong>Received by:</strong> {{ payment.received_by.get_full_name|default:payment.received_by.username|default:"—" }}</p>
+</div>{% endblock %}

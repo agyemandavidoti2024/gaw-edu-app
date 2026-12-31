@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load money_tags %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block heading %}{{ student.full_name }}{% endblock %}
+{% block subheading %}<p class="text-muted">{{ student.student_id }} · {{ student.school_class }}</p>{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'examinations:report_card' student.pk %}">Report card</a>{% endblock %}
+{% block content %}
+<div class="stat-grid">
+<div class="card stat-card">
+<div class="label">Attendance rate</div>
+<div class="value">{{ student.attendance_rate|default:"—" }}{% if student.attendance_rate %}%{% endif %}</div>
+</div>
+<div class="card stat-card">
+<div class="label">Average score</div>
+<div class="value">{{ student.average_score|default:"—" }}{% if student.average_score %}%{% endif %}</div>
+</div>
+<div class="card stat-card">
+<div class="label">Fee balance</div>
+<div class="value">GH₵ {{ fee.balance|money }}</div>
+<div class="label">Charged GH₵ {{ fee.charged|money }} · Paid GH₵ {{ fee.paid|money }}</div>
+</div>
+</div>
+<div class="grid-2">
+<div class="card"><h2 class="h5">Recent results</h2><div class="table-wrap"><table>
+<thead><tr><th>Subject</th><th>Examination</th><th>Marks</th><th>Grade</th></tr></thead><tbody>
+{% for r in results %}<tr>
+<td>{{ r.subject.name }}</td>
+<td>{{ r.examination.name }}</td>
+<td>{{ r.marks_obtained }}/{{ r.examination.max_marks }}</td>
+<td>{{ r.grade }}</td>
+</tr>
+{% empty %}<tr><td colspan="4">No results yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><h2 class="h5">Recent attendance</h2><div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Status</th></tr></thead><tbody>
+{% for a in attendance %}<tr><td>{{ a.date }}</td><td><span class="pill {{ a.status|lower }}">{{ a.get_status_display }}</span></td></tr>
+{% empty %}<tr><td colspan="2">No attendance records yet.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<div class="card"><h2 class="h5">Class timetable</h2>
+{% for e in timetable %}<p class="mb-1">{{ e.get_day_display }} {{ e.start_time|time:"H:i" }}–{{ e.end_time|time:"H:i" }} · {{ e.subject.name }}{% if e.teacher %} · {{ e.teacher.full_name }}{% endif %}{% if e.room %} · {{ e.room }}{% endif %}</p>
+{% empty %}<p class="text-muted">No timetable entries yet.</p>{% endfor %}</div>
+{% endblock %}

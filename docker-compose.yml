@@ -1,0 +1,22 @@
+# PostgreSQL for local development.
+# Usage:
+#   docker compose up -d
+# Then set in .env:
+#   DATABASE_URL=postgresql://gaw_user:change-this-password@127.0.0.1:5432/gaw_edu_app
+# Change the password before using this anywhere beyond your own computer.
+services:
+  db:
+    image: postgres:16
+    container_name: gaw-edu-app-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gaw_edu_app
+      POSTGRES_USER: gaw_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
