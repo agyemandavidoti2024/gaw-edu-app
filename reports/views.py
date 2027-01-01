@@ -1,6 +1,9 @@
 import csv
 
-from django.db.models import Avg, Count, Q, Sum
+from django.db.models import Avg, Count, F, FloatField, Q, Sum
+from django.db.models.functions import Cast
+from core.models import log_audit
+from core.pagination import paginate
 from django.http import HttpResponse
 from django.shortcuts import render
 
@@ -26,7 +29,9 @@ def _safe_cell(value):
     return value
 
 
-def csv_response(filename, headers, rows):
+def csv_response(filename, headers, rows, request=None):
+    if request is not None:
+        log_audit(request.user, 'report.export', filename)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     writer = csv.writer(response)
@@ -54,6 +59,7 @@ def report_index(request):
 def student_report(request):
     students = Student.objects.select_related("school_class", "parent")
     if request.GET.get("format") == "csv":
+        log_audit(request.user, "report.export", request.path)
         return csv_response(
             "students.csv",
             ["Student ID", "Name", "Class", "Gender", "Admission date",
@@ -69,6 +75,7 @@ def student_report(request):
 def teacher_report(request):
     teachers = Teacher.objects.prefetch_related("teaching_assignments")
     if request.GET.get("format") == "csv":
+        log_audit(request.user, "report.export", request.path)
         return csv_response(
             "teachers.csv",
             ["Staff ID", "Name", "Email", "Phone", "Qualification", "Assignments"],
@@ -85,6 +92,7 @@ def attendance_report(request):
         records = records.filter(
             school_class_id__in=_teacher_class_ids(request.user))
     if request.GET.get("format") == "csv":
+        log_audit(request.user, "report.export", request.path)
         return csv_response(
             "attendance.csv",
             ["Date", "Student ID", "Student", "Class", "Status"],
@@ -102,8 +110,10 @@ def attendance_report(request):
     )
     for row in by_class:
         row["rate"] = round(row["present"] * 100 / row["total"], 1) if row["total"] else 0
+    page, querystring = paginate(request, records)
     return render(request, "reports/attendance.html",
-                  {"by_class": by_class, "records": records[:200]})
+                  {"by_class": by_class, "records": page,
+                   "page_obj": page, "querystring": querystring})
 
 
 @admin_or_teacher
@@ -122,6 +132,7 @@ def performance_report(request):
         else:
             results = results.none()
     if request.GET.get("format") == "csv":
+        log_audit(request.user, "report.export", request.path)
         return csv_response(
             "results.csv",
             ["Student ID", "Student", "Class", "Examination", "Subject",
@@ -133,11 +144,13 @@ def performance_report(request):
         )
     subject_averages = (
         results.values("subject__name")
-        .annotate(average=Avg("marks_obtained"), entries=Count("id"))
+        .annotate(average=Avg(Cast(F("marks_obtained"), FloatField()) * 100.0 / Cast(F("examination__max_marks"), FloatField())), entries=Count("id"))
         .order_by("-average")
     )
+    page, querystring = paginate(request, results)
     return render(request, "reports/performance.html", {
-        "results": results[:300], "subject_averages": subject_averages,
+        "results": page, "page_obj": page, "querystring": querystring,
+        "subject_averages": subject_averages,
     })
 
 
@@ -145,6 +158,7 @@ def performance_report(request):
 def finance_report(request):
     payments = Payment.objects.select_related("student", "fee_structure")
     if request.GET.get("format") == "csv":
+        log_audit(request.user, "report.export", request.path)
         return csv_response(
             "payments.csv",
             ["Receipt", "Date", "Student ID", "Student", "Class", "Amount",
@@ -155,8 +169,10 @@ def finance_report(request):
               p.get_method_display(), p.reference] for p in payments],
         )
     total = money(payments.aggregate(t=Sum("amount"))["t"])
+    page, querystring = paginate(request, payments)
     return render(request, "reports/finance.html",
-                  {"payments": payments[:300], "total": total})
+                  {"payments": page, "page_obj": page,
+                   "querystring": querystring, "total": total})
 
 
 @management_required
@@ -167,6 +183,7 @@ def outstanding_report(request):
         if fee["balance"] > 0:
             rows.append((student, fee))
     if request.GET.get("format") == "csv":
+        log_audit(request.user, "report.export", request.path)
         return csv_response(
             "outstanding-balances.csv",
             ["Student ID", "Student", "Class", "Charged", "Paid", "Balance"],

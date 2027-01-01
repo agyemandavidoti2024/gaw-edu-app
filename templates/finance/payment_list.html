@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 {% load money_tags %}
-{% block title %}Payments{% include "partials/pagination.html" %}
-{% endblock %}
+{% block title %}Payments{% endblock %}
 {% block heading %}Fee payments{% endblock %}
 {% block actions %}<a class="btn btn-primary" href="{% url 'finance:payment_create' %}">Record payment</a>{% endblock %}
 {% block content %}
 <form class="toolbar" method="get"><div class="field"><label for="id_q">Search</label>
 <input id="id_q" name="q" value="{{ query }}" placeholder="Student, ID, receipt or reference"></div>
 <button class="btn btn-outline-secondary" type="submit">Search</button></form>
-<div class="card table-wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Student</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody>
+<div class="card table-wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Student</th><th>Amount</th><th>Method</th><th>Reference</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
 {% for p in payments %}<tr><td><a href="{% url 'finance:receipt' p.pk %}">{{ p.receipt_number }}</a></td>
 <td>{{ p.payment_date }}</td><td>{{ p.student.full_name }}</td><td>GH₵ {{ p.amount|money }}</td>
 <td>{{ p.get_method_display }}</td><td>{{ p.reference }}</td>
 <td><a href="{% url 'finance:payment_edit' p.pk %}">Edit</a>
 <form method="post" action="{% url 'finance:payment_delete' p.pk %}" data-confirm="Delete this payment record?">{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Delete</button></form></td></tr>
-{% empty %}<tr><td colspan="6">No payments match.</td></tr>{% endfor %}</tbody></table></div>
+{% empty %}<tr><td colspan="7">No payments match. <a href="{% url 'finance:payment_list' %}">Clear search</a></td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/pagination.html" %}
 {% endblock %}

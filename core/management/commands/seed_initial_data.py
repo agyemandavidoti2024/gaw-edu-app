@@ -350,7 +350,7 @@ class Command(BaseCommand):
 
         exam, _ = Examination.objects.get_or_create(
             name="End of Term Examination", term=term,
-            defaults={"max_marks": Decimal("100"),
+            defaults={"max_marks": Decimal("100"), "is_published": True,
                       "start_date": datetime.date(2025, 12, 8),
                       "end_date": datetime.date(2025, 12, 12)},
         )

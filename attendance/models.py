@@ -8,6 +8,7 @@ class AttendanceRecord(models.Model):
         PRESENT = "PRESENT", "Present"
         ABSENT = "ABSENT", "Absent"
         LATE = "LATE", "Late"
+        EXCUSED = "EXCUSED", "Excused"
 
     student = models.ForeignKey(
         "students.Student", on_delete=models.CASCADE,
@@ -18,7 +19,7 @@ class AttendanceRecord(models.Model):
         related_name="attendance_records",
     )
     date = models.DateField(db_index=True)
-    status = models.CharField(max_length=10, choices=Status.choices)
+    status = models.CharField(max_length=10, choices=Status.choices, help_text="Present, Absent, Late or Excused (approved absence).")
     remarks = models.CharField(max_length=255, blank=True)
     marked_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,

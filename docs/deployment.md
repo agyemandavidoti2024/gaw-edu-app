@@ -59,8 +59,12 @@ The project is already prepared for Render:
 4. Confirm the plan (free is enough for the presentation link) and
    click **Apply / Create**.
 5. Wait for the first deploy to finish. The build log should show
-   packages installing, static files collected, migrations applied and
-   the initial data seeded. If the build fails, open the log and read
+   packages installing, static files collected and migrations applied.
+   Seeding is OFF by default (`SEED_INITIAL_DATA=false`) so redeploys
+   never recreate sample accounts. For a brand-new demo database only,
+   set strong `SAMPLE_*_PASSWORD` values and `SEED_INITIAL_DATA=true`
+   for the first deploy, then set it back to `false` and redeploy.
+   If the build fails, open the log and read
    the last red error line before changing anything.
 
 ## Step 3: Environment variables
@@ -88,8 +92,9 @@ The app also trusts its own `*.onrender.com` hostname automatically
 1. Open the service URL Render shows, for example
    `https://gaw-edu-app.onrender.com/`. The public website should
    load. The first visit after sleeping can take a while.
-2. Sign in at `/portal/login/` as `admin` with the initial password
-   from the README.
+2. Sign in at `/portal/login/` as `admin` with the strong
+   `SAMPLE_ADMIN_PASSWORD` value you set in Render Environment
+   (never the local README sample password on a public link).
 3. **Change every sample password immediately** — a public link with
    known passwords is an open door. Change `admin`, `schooladmin`,
    `teacher1`, `student1` and `parent1` (Portal → change password for
@@ -104,10 +109,9 @@ The app also trusts its own `*.onrender.com` hostname automatically
 ## Updating the live site later
 
 Push/upload the changed files to GitHub; Render redeploys
-automatically. `build.sh` runs migrations and `seed_initial_data` on
-every deploy. Seeding never duplicates records, but it recreates
-sample records you deleted — after the first successful deploy you
-may remove the `seed_initial_data` line from `build.sh` in GitHub.
+automatically. `build.sh` runs migrations on every deploy and seeds
+only when `SEED_INITIAL_DATA=true`. Keep it `false` after the first
+demo seed so live data and changed passwords are preserved.
 
 ## Known hosting limitations
 

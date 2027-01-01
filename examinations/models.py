@@ -76,7 +76,7 @@ class Examination(models.Model):
         max_digits=6, decimal_places=2, default=Decimal("100"),
         validators=[MinValueValidator(Decimal("1"))],
     )
-    is_published = models.BooleanField(default=True)
+    is_published = models.BooleanField(default=False, help_text="Publish only after marks are complete and checked; families see published results only.")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

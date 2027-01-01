@@ -92,9 +92,10 @@ every page through `core/context_processors.py`.
 
 - Default logo: `static/img/gaw-school-logo.png` (the school crest).
   An uploaded logo in School settings replaces it.
-- Homepage photo: upload one in School settings (`hero_image`). Until
-  the school supplies a photo, no photo is shown — the site never uses
-  stock photos or claims facilities the school has not confirmed.
+- Homepage photo: upload one in School settings (`hero_image`) to
+  replace the illustrative credited Pexels stock photos (see
+  `docs/photo-credits.md`). Stock photos are never presented as the
+  school's own students or facilities.
 - Default colours match the crest: charcoal brown `#3b3230` and warm
   orange/gold `#f0a13c`, defined at the top of `static/css/app.css`.
 
@@ -126,7 +127,7 @@ anything is saved, and CSRF tokens protect every form.
 `GH₵ 6,700.79`, so totals never show long decimal tails.
 
 **Testing.** `python manage.py test` runs the automated tests in
-`core/tests.py` and `core/test_public.py`: logins, role permissions,
+the `core/test_*.py` files: logins, role permissions,
 record isolation, fee calculations, money formatting, class stages,
 the public pages and internal links.
 

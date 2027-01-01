@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Portal{% endblock %} · {{ platform_name }}</title>
 <link rel="icon" href="{% static 'img/gaw-school-logo.png' %}">
-<link href="{% static 'css/app.css' %}?v=4" rel="stylesheet">
+<link href="{% static 'css/app.css' %}?v=5" rel="stylesheet">
 <style>:root{--primary:{{ school_profile.primary_color }};--accent:{{ school_profile.accent_color }};}</style>
 {% block extra_head %}{% endblock %}
+<noscript><style>@media (max-width:900px){.sidebar{display:block}.mobile-menu-button{display:none}}</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="layout">
-  <aside class="sidebar">
+  <aside class="sidebar" id="portal-sidebar">
     <a class="brand" href="{% url 'core:dashboard' %}">
       {% if school_profile.logo %}
         <img class="logo-img" width="54" height="54" src="{{ school_profile.logo.url }}" alt="{{ school_name }} logo">
@@ -52,11 +53,11 @@
       <div class="nav-heading">Communication</div>
       <a href="{% url 'timetable:view' %}">Timetable</a>
       <a href="{% url 'communications:announcements' %}">Announcements</a>
-      <a href="{% url 'communications:notifications' %}">Notifications{% if unread_notifications %} <span class="badge">{{ unread_notifications }}</span>{% endif %}</a>
+      <a href="{% url 'communications:notifications' %}">Notifications{% if unread_notifications %} <span class="badge" aria-label="{{ unread_notifications }} unread">{{ unread_notifications }}</span>{% endif %}</a>
       {% if is_management %}
         <div class="nav-heading">Administration</div>
         <a href="{% url 'core:academic_calendar' %}">Academic years &amp; terms</a>
-        <a href="{% url 'core:enquiry_list' %}">Enquiries{% if new_enquiries %} <span class="badge">{{ new_enquiries }}</span>{% endif %}</a>
+        <a href="{% url 'core:enquiry_list' %}">Enquiries{% if new_enquiries %} <span class="badge" aria-label="{{ new_enquiries }} new">{{ new_enquiries }}</span>{% endif %}</a>
         <a href="{% url 'finance:dashboard' %}">Fees &amp; finance</a>
         <a href="{% url 'finance:payment_list' %}">Payments &amp; receipts</a>
         <a href="{% url 'examinations:grade_rules' %}">Grading rules</a>
@@ -75,17 +76,17 @@
       </form>
     </nav>
   </aside>
-  <main class="main" id="main">
+  <main class="main" id="main" tabindex="-1">
     <div class="topbar">
-      <button class="btn btn-outline-secondary mobile-menu-button" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      <button class="btn btn-outline-secondary mobile-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-sidebar" aria-label="Open menu">Menu</button>
       <div><h1 class="h3 mb-0">{% block heading %}Overview{% endblock %}</h1>{% block subheading %}{% endblock %}</div>
       <div class="topbar-actions">{% block actions %}{% endblock %}</div>
     </div>
-    {% if messages %}<ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+    {% if messages %}<ul class="messages">{% for message in messages %}<li class="{{ message.tags }}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</li>{% endfor %}</ul>{% endif %}
     {% block content %}{% endblock %}
   </main>
 </div>
-<script src="{% static 'js/app.js' %}?v=4"></script>
+<script src="{% static 'js/app.js' %}?v=5"></script>
 {% block extra_scripts %}{% endblock %}
 </body>
 </html>

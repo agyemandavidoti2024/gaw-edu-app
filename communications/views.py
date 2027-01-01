@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import Profile
 from core.models import log_audit
+from core.pagination import paginate
 from core.permissions import ADMIN, SCHOOL_ADMIN, PARENT, STUDENT, TEACHER, management_required, get_role
 
 from .forms import AnnouncementForm
@@ -62,7 +63,7 @@ def announcement_create(request):
                 for user in recipients
             ])
         log_audit(request.user, "announcement.create", announcement.title)
-        messages.success(request, "Announcement published and notifications sent.")
+        messages.success(request, "Announcement published and notifications sent." if announcement.is_published else "Announcement saved as a draft. No notifications were sent.")
         return redirect("communications:announcements")
     return render(request, "shared/form.html", {
         "title": "Publish announcement", "form": form,
@@ -72,8 +73,11 @@ def announcement_create(request):
 @login_required
 def notification_list(request):
     notifications = Notification.objects.filter(user=request.user)
+    page, querystring = paginate(request, notifications)
     return render(request, "communications/notification_list.html",
-                  {"notifications": notifications[:100]})
+                  {"notifications": page, "page_obj": page,
+                   "querystring": querystring,
+                   "unread_count": notifications.filter(is_read=False).count()})
 
 
 @login_required
@@ -97,11 +101,20 @@ def notifications_mark_all_read(request):
 def announcement_edit(request, pk):
     announcement = get_object_or_404(Announcement, pk=pk)
     form = AnnouncementForm(request.POST or None, instance=announcement)
+    was_published = announcement.is_published
     if request.method == "POST" and form.is_valid():
-        form.save()
+        announcement = form.save()
+        sent = 0
+        if announcement.is_published and not was_published:
+            roles = AUDIENCE_ROLES[announcement.audience]
+            recipients = User.objects.filter(profile__role__in=roles, is_active=True)
+            notes = [Notification(user=user, announcement=announcement,
+                     title=announcement.title, message=announcement.body[:500])
+                     for user in recipients]
+            Notification.objects.bulk_create(notes)
+            sent = len(notes)
         log_audit(request.user, "announcement.update", announcement.title)
-        messages.success(request, "Announcement updated. "
-                                  "Existing notifications were not resent.")
+        messages.success(request, f"Announcement published and {sent} notification(s) sent." if sent or (announcement.is_published and not was_published) else "Announcement updated. Existing notifications were not resent.")
         return redirect("communications:announcements")
     return render(request, "shared/form.html", {
         "title": "Edit announcement", "form": form,

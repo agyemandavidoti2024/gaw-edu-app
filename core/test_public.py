@@ -145,7 +145,7 @@ class PublicWebsiteTests(SchoolSystemTestCase):
         self.assertEqual(settings.STATIC_URL, "/static/")
         self.assertEqual(settings.MEDIA_URL, "/media/")
         response = self.client.get(reverse("core:home"))
-        self.assertContains(response, 'href="/static/css/app.css?v=4"')
+        self.assertContains(response, 'href="/static/css/app.css?v=5"')
         self.assertTrue(finders.find("css/app.css"))
         with override_settings(WHITENOISE_USE_FINDERS=True):
             css = Client().get("/static/css/app.css")

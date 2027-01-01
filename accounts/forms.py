@@ -6,6 +6,14 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from .models import ParentGuardian, Profile
 
 
+class ProfileForm(forms.Form):
+    """Edit your own display name, email and phone (not your role)."""
+    first_name = forms.CharField(max_length=150, required=False)
+    last_name = forms.CharField(max_length=150, required=False)
+    email = forms.EmailField(required=False)
+    phone = forms.CharField(max_length=30, required=False, help_text="Optional contact phone for the school office.")
+
+
 class ParentForm(forms.ModelForm):
     class Meta:
         model = ParentGuardian
@@ -39,7 +47,7 @@ class CreateLoginForm(forms.Form):
                 raise forms.ValidationError(error.messages)
         return cleaned
 
-    def create_user(self, first_name, last_name, email, role):
+    def create_user(self, first_name, last_name, email, role, is_active=True):
         username = self.cleaned_data.get("username")
         if not username:
             return None
@@ -49,6 +57,7 @@ class CreateLoginForm(forms.Form):
             first_name=first_name,
             last_name=last_name,
             email=email or "",
+            is_active=is_active,
         )
         Profile.objects.create(user=user, role=role, must_change_password=True)
         return user

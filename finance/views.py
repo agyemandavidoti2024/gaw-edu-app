@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.core.paginator import Paginator
+from core.pagination import paginate
 from django.db.models import ProtectedError, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -58,9 +58,9 @@ def payment_list(request):
             | Q(receipt_number__icontains=query)
             | Q(reference__icontains=query)
         )
-    page = Paginator(payments, 50).get_page(request.GET.get("page"))
+    page, querystring = paginate(request, payments)
     return render(request, "finance/payment_list.html",
-                  {"payments": page, "page_obj": page, "query": query})
+                  {"payments": page, "page_obj": page, "query": query, "querystring": querystring})
 
 
 @management_required

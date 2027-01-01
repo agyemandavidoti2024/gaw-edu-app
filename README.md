@@ -251,7 +251,7 @@ link checks.
   authorisation and object-level checks.
 - Secrets live in `.env`; secure cookie flags switch on when `DEBUG=False`.
 - Photo uploads are restricted to JPG/PNG/WebP images up to 2 MB.
-- Public enquiry forms include a honeypot field and a per-session limit.
+- Public enquiry forms include a honeypot field, IP and guardian-phone rate limits.
 
 ## Honest limitations and deployment checklist
 
@@ -261,8 +261,8 @@ link checks.
   server-side PDF generation is future work.
 - Password reset by email is not configured; the school office resets
   accounts. Configure an email backend before offering self-service reset.
-- The package is **Render-ready but not yet hosted**: a public link
-  needs the school's own GitHub repository and Render account. Follow
+- The sample-data demo is hosted on Render with PostgreSQL. For a
+  new deployment, follow
   [docs/deployment.md](docs/deployment.md) — the Blueprint creates the
   web service and PostgreSQL, and the guide covers environment
   variables, changing every sample password immediately, free-tier
@@ -273,7 +273,7 @@ link checks.
 ## Phase 1/2 audit fixes (2026-12-29)
 
 After the complete independent audit, these fixes were added and
-covered by regression tests (`core/test_phase1_phase2.py`, 135 tests
+covered by regression tests (`core/test_phase1_phase2.py`, 154 tests
 total):
 
 - **Unpublished results stay private:** student/parent dashboards,

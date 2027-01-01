@@ -3,15 +3,36 @@
 {% block heading %}{{ title }}{% endblock %}
 {% block content %}
 <div class="card form-card">
-  <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %}>
+  <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} novalidate>
     {% csrf_token %}
-    {{ form.as_p }}
+    {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <p class="text-muted">Fields marked <span aria-hidden="true">*</span> are required.</p>
+    <div class="form-grid">
+    {% for field in form %}
+      <div class="form-field{% if field.field.widget.input_type == 'textarea' %} form-field-wide{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<span class="helptext" id="{{ field.id_for_label }}-help">{{ field.help_text }}</span>{% endif %}
+        {% if field.errors %}<span class="errorlist" role="alert">{{ field.errors }}</span>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
     {% if login_form %}
       <hr><h2 class="h5">Login account (optional)</h2>
       <p class="text-muted">{{ login_help|default:"Create a username and password so this person can sign in." }}</p>
-      {{ login_form.as_p }}
+      {% if login_form.non_field_errors %}<div class="alert alert-error" role="alert">{{ login_form.non_field_errors }}</div>{% endif %}
+      <div class="form-grid">
+      {% for field in login_form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+          {% if field.errors %}<span class="errorlist" role="alert">{{ field.errors }}</span>{% endif %}
+        </div>
+      {% endfor %}
+      </div>
     {% endif %}
-    <div class="d-flex gap-2 mt-3">
+    <div class="form-actions">
       <button class="btn btn-primary" type="submit">Save</button>
       <a class="btn btn-outline-secondary" href="{% url back_url %}">Cancel</a>
     </div>

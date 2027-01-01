@@ -5,7 +5,13 @@ from . import views
 
 app_name = "core"
 
+from django.http import JsonResponse
+
+def health_check(request):
+    return JsonResponse({"status": "ok", "service": "G.A.W EDU APP"})
+
 urlpatterns = [
+    path("healthz/", health_check, name="healthz"),
     path("", views.home, name="home"),
     path("about/", views.about, name="about"),
     path("academics/", views.academics, name="academics"),

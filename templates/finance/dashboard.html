@@ -13,12 +13,12 @@
 <div class="card stat-card"><div class="label">Arrears (earlier terms)</div><div class="value">GH₵ {{ arrears_outstanding|money }}</div></div></div>
 <div class="grid-2">
 <div class="card"><h2 class="h5">Fee structures</h2>
-{% for fs in structures %}<p class="mb-1">{{ fs.school_class }} · {{ fs.term.name }} · GH₵ {{ fs.amount|money }}
+{% for fs in structures %}<div class="list-row">{{ fs.school_class }} · {{ fs.term.name }} · GH₵ {{ fs.amount|money }}
 <a href="{% url 'finance:fee_edit' fs.pk %}">Edit</a>
-<form method="post" action="{% url 'finance:fee_delete' fs.pk %}" data-confirm="Delete this fee structure?">{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Delete</button></form></p>
+<form method="post" action="{% url 'finance:fee_delete' fs.pk %}" data-confirm="Delete this fee structure?">{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Delete</button></form></div>
 {% empty %}<p class="text-muted">No fee structures yet.</p>{% endfor %}</div>
 <div class="card"><h2 class="h5">Recent payments</h2>
-{% for p in recent_payments %}<p class="mb-1">
+{% for p in recent_payments %}<div class="list-row">
 <a href="{% url 'finance:receipt' p.pk %}">{{ p.receipt_number }}</a> · {{ p.student.full_name }} · GH₵ {{ p.amount|money }}</p>
 {% empty %}<p class="text-muted">No payments recorded yet.</p>{% endfor %}</div></div>
 <div class="card"><h2 class="h5">Students with outstanding balances</h2>

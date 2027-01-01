@@ -9,7 +9,7 @@ from django.urls import reverse_lazy
 from core.models import log_audit
 from core.permissions import ADMIN, SCHOOL_ADMIN, PARENT, management_required, get_role
 
-from .forms import CreateLoginForm, ParentForm
+from .forms import CreateLoginForm, ParentForm, ProfileForm
 from .models import ParentGuardian, Profile
 
 
@@ -80,7 +80,23 @@ class PasswordChangeView(auth_views.PasswordChangeView):
 
 @login_required
 def profile_view(request):
-    return render(request, "accounts/profile.html", {"role": get_role(request.user)})
+    profile = getattr(request.user, "profile", None)
+    initial = {"first_name": request.user.first_name, "last_name": request.user.last_name,
+               "email": request.user.email, "phone": profile.phone if profile else ""}
+    form = ProfileForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        request.user.first_name = form.cleaned_data["first_name"]
+        request.user.last_name = form.cleaned_data["last_name"]
+        request.user.email = form.cleaned_data["email"]
+        request.user.save(update_fields=["first_name", "last_name", "email"])
+        if profile is not None:
+            profile.phone = form.cleaned_data["phone"]
+            profile.save(update_fields=["phone", "updated_at"])
+        log_audit(request.user, "profile.update", request.user.username)
+        messages.success(request, "Your profile has been updated.")
+        return redirect("accounts:profile")
+    return render(request, "accounts/profile.html",
+                  {"role": get_role(request.user), "form": form})
 
 
 @management_required
@@ -104,7 +120,7 @@ def parent_create(request):
         with transaction.atomic():
             parent = form.save(commit=False)
             parent.user = login_form.create_user(
-                parent.first_name, parent.last_name, parent.email, Profile.Role.PARENT
+                parent.first_name, parent.last_name, parent.email, Profile.Role.PARENT, is_active=parent.is_active
             )
             parent.save()
         log_audit(request.user, "parent.create", parent.full_name)
@@ -231,6 +247,11 @@ def user_toggle_active(request, pk):
     if user.pk == request.user.pk:
         messages.error(request, "You cannot deactivate your own account.")
         return redirect("accounts:user_list")
+    if user.is_active and getattr(user, "profile", None) and user.profile.role == Profile.Role.SUPER_ADMIN:
+        others = AuthUser.objects.filter(is_active=True, profile__role=Profile.Role.SUPER_ADMIN).exclude(pk=user.pk).exists()
+        if not others:
+            messages.error(request, "You cannot deactivate the last active Super Administrator.")
+            return redirect("accounts:user_list")
     user.is_active = not user.is_active
     user.save(update_fields=["is_active"])
     log_audit(request.user, "user.toggle_active",

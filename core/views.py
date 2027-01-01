@@ -390,8 +390,10 @@ def enquiry_list(request):
         enquiries = enquiries.filter(kind=kind)
     if status in PublicEnquiry.Status.values:
         enquiries = enquiries.filter(status=status)
+    from core.pagination import paginate
+    page, querystring = paginate(request, enquiries)
     return render(request, "core/enquiry_list.html", {
-        "enquiries": enquiries[:200], "kind": kind, "status": status,
+        "enquiries": page, "page_obj": page, "querystring": querystring, "kind": kind, "status": status,
         "new_count": PublicEnquiry.objects.filter(status=PublicEnquiry.Status.NEW).count(),
     })
 
@@ -406,9 +408,11 @@ def enquiry_detail(request, pk):
 @require_POST
 def enquiry_mark_handled(request, pk):
     enquiry = get_object_or_404(PublicEnquiry, pk=pk)
+    if enquiry.status != PublicEnquiry.Status.NEW:
+        messages.error(request, "This enquiry has already been decided or handled; its status was not changed.")
+        return redirect("core:enquiry_detail", pk=enquiry.pk)
     if (enquiry.kind == PublicEnquiry.Kind.ADMISSIONS
-            and enquiry.enrolled_student_id
-            and enquiry.status == PublicEnquiry.Status.NEW):
+            and enquiry.enrolled_student_id):
         # An application must be confirmed or rejected; "handled"
         # must never leave an unreviewed student/login active.
         messages.error(
@@ -487,6 +491,15 @@ def enquiry_enrol(request, pk):
                 messages.error(
                     request, "This application has already been enrolled.")
                 return redirect("core:enquiry_detail", pk=enquiry.pk)
+            from academics.models import SchoolClass as _SC
+            school_class = _SC.objects.select_for_update().get(pk=data["school_class"].pk)
+            if school_class.students.filter(is_active=True).count() >= school_class.capacity:
+                messages.error(request, f"{school_class} is full (capacity {school_class.capacity}). Choose another class or stream.")
+                return redirect("core:enquiry_enrol", pk=enquiry.pk)
+            if Student.objects.filter(first_name__iexact=data["student_first_name"], last_name__iexact=data["student_last_name"], school_class=school_class, is_active=True).exists():
+                messages.error(request, "A student with this name is already active in that class. Check for a duplicate before enrolling.")
+                return redirect("core:enquiry_enrol", pk=enquiry.pk)
+            data["school_class"] = school_class
             guardian = get_or_create_guardian(
                 data["guardian_name"], data["guardian_relationship"],
                 data["guardian_phone"], data["guardian_email"])
@@ -537,7 +550,14 @@ def enquiry_confirm(request, pk):
     if enquiry.status == PublicEnquiry.Status.ENROLLED:
         messages.info(request, "This admission has already been confirmed.")
         return redirect("core:enquiry_detail", pk=enquiry.pk)
+    if enquiry.status != PublicEnquiry.Status.NEW:
+        messages.error(request, "Only a new application can be confirmed. Rejected, withdrawn or handled applications cannot be reactivated here.")
+        return redirect("core:enquiry_detail", pk=enquiry.pk)
     with transaction.atomic():
+        enquiry = PublicEnquiry.objects.select_for_update().get(pk=enquiry.pk)
+        if enquiry.status != PublicEnquiry.Status.NEW:
+            messages.error(request, "This application was already decided.")
+            return redirect("core:enquiry_detail", pk=enquiry.pk)
         student = enquiry.enrolled_student
         if not student.is_active:
             # Approval mode: confirmation activates student + login.
@@ -737,9 +757,7 @@ def dashboard(request):
             "timetable": teacher.timetable_entries.select_related(
                 "school_class", "subject").order_by(
                 "day", "start_time") if teacher else [],
-            "recent_results": Result.objects.filter(
-                subject__class_subjects__teacher=teacher
-            ).select_related("student", "subject").distinct()[:8] if teacher else [],
+            "recent_results": [],
         })
         return render(request, "core/teacher_dashboard.html", context)
 
@@ -798,7 +816,8 @@ def dashboard(request):
         ),
         "attendance_chart": last_7,
         "upcoming_events": Announcement.objects.filter(
-            is_published=True, category="EVENT")[:5],
+            is_published=True, category="EVENT",
+            event_date__gte=timezone.localdate()).order_by("event_date")[:5],
     })
     return render(request, "core/admin_dashboard.html", context)
 
@@ -927,6 +946,6 @@ def private_media(request, path):
     content_type = mimetypes.guess_type(clean)[0] or "application/octet-stream"
     response = FileResponse(default_storage.open(clean, "rb"),
                             content_type=content_type)
-    response["Cache-Control"] = "private, max-age=3600"
+    response["Cache-Control"] = "private, no-store"
     response["X-Content-Type-Options"] = "nosniff"
     return response

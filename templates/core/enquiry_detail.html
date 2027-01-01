@@ -24,7 +24,8 @@
   {% if enquiry.enrolled_student and enquiry.status == "NEW" %}
     <p><span class="pill late">New application</span>
       This student applied online, was placed in
-      {{ enquiry.enrolled_student.school_class }} and can already log in.
+      {{ enquiry.enrolled_student.school_class }}.
+      {% if enquiry.enrolled_student.is_active %}The student can already log in (presentation flow).{% else %}The student login is inactive until you confirm the admission (approval mode).{% endif %}
       Review the details and confirm the admission.</p>
     <p>
       <strong>Student:</strong>
@@ -44,7 +45,7 @@
     </form>
   {% elif enquiry.enrolled_student %}
     <p>
-      <strong>Admitted / confirmed:</strong>
+      <strong>{% if enquiry.status == "ENROLLED" %}Admitted / confirmed{% else %}{{ enquiry.get_status_display }}{% endif %}:</strong>
       <a href="{% url 'students:detail' enquiry.enrolled_student.pk %}">
         {{ enquiry.enrolled_student.full_name }}
         ({{ enquiry.enrolled_student.student_id }})</a>

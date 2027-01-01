@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.core.paginator import Paginator
+from core.pagination import paginate
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -68,9 +68,9 @@ def student_list(request):
                 | Q(class_teacher=teacher)).distinct()
         else:
             classes = classes.none()
-    page = Paginator(students, 50).get_page(request.GET.get("page"))
+    page, querystring = paginate(request, students)
     return render(request, "students/student_list.html", {
-        "students": page, "page_obj": page,
+        "students": page, "page_obj": page, "querystring": querystring,
         "student_count": page.paginator.count,
         "recent_students": recent_students,
         "query": query, "class_id": class_id,
@@ -162,8 +162,16 @@ def student_edit(request, pk):
 @require_POST
 def student_toggle_active(request, pk):
     student = get_object_or_404(Student, pk=pk)
+    if not student.is_active:
+        # Reactivating must respect class capacity.
+        active = student.school_class.students.filter(is_active=True).count()
+        if active >= student.school_class.capacity:
+            messages.error(request, f"{student.school_class} is full (capacity {student.school_class.capacity}); this student cannot be reactivated into it.")
+            return redirect("students:detail", pk=student.pk)
     student.is_active = not student.is_active
     student.save(update_fields=["is_active"])
+    from .enrolment import sync_enrollment
+    sync_enrollment(student)
     if student.user:
         student.user.is_active = student.is_active
         student.user.save(update_fields=["is_active"])

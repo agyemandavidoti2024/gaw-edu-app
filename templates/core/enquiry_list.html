@@ -12,18 +12,21 @@
     <select id="status" name="status"><option value="">All</option>
       <option value="NEW" {% if status == "NEW" %}selected{% endif %}>New</option>
       <option value="HANDLED" {% if status == "HANDLED" %}selected{% endif %}>Handled</option>
-      <option value="ENROLLED" {% if status == "ENROLLED" %}selected{% endif %}>Admitted / confirmed</option></select></div>
+      <option value="ENROLLED" {% if status == "ENROLLED" %}selected{% endif %}>Admitted / confirmed</option>
+      <option value="REJECTED" {% if status == "REJECTED" %}selected{% endif %}>Rejected</option>
+      <option value="WITHDRAWN" {% if status == "WITHDRAWN" %}selected{% endif %}>Withdrawn</option></select></div>
   <button class="btn btn-primary" type="submit">Filter</button>
 </form>
 <div class="card"><div class="table-wrap"><table>
-<thead><tr><th>Received</th><th>Type</th><th>From</th><th>Subject / class</th><th>Status</th><th></th></tr></thead>
+<thead><tr><th>Received</th><th>Type</th><th>From</th><th>Subject / class</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
 <tbody>
 {% for e in enquiries %}<tr>
   <td>{{ e.created_at|date:"j M Y H:i" }}</td><td>{{ e.get_kind_display }}</td>
   <td>{% if e.student_name %}{{ e.student_name }}<br><span class="text-muted">Guardian: </span>{% endif %}{{ e.full_name }}<br><span class="text-muted">{{ e.email }}{% if e.phone %} · {{ e.phone }}{% endif %}</span></td>
   <td>{{ e.subject|default:e.preferred_class|default:"—" }}</td>
-  <td><span class="pill {% if e.status == 'NEW' %}late{% else %}active{% endif %}">{{ e.get_status_display }}</span></td>
+  <td><span class="pill {% if e.status == 'NEW' %}pill-warning{% elif e.status == 'ENROLLED' %}pill-success{% elif e.status == 'REJECTED' or e.status == 'WITHDRAWN' %}pill-danger{% else %}pill-neutral{% endif %}">{{ e.get_status_display }}</span></td>
   <td><a href="{% url 'core:enquiry_detail' e.pk %}">View</a></td></tr>
 {% empty %}<tr><td colspan="6">No enquiries match this filter.</td></tr>{% endfor %}
 </tbody></table></div></div>
+{% include "partials/pagination.html" %}
 {% endblock %}

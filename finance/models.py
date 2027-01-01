@@ -94,13 +94,15 @@ def student_fee_balance(student, fee_structure=None):
     payments reducing the new term's balance. If no term is marked
     current, all structures for the class are used (demo fallback).
     """
-    structures = FeeStructure.objects.filter(school_class=student.school_class)
-    if fee_structure is None:
+    if fee_structure is not None:
+        # Historical structure (e.g. before promotion): balance for
+        # that exact charge, even if the student has moved class.
+        structures = FeeStructure.objects.filter(pk=fee_structure.pk)
+    else:
+        structures = FeeStructure.objects.filter(school_class=student.school_class)
         current = structures.filter(term__is_current=True)
         if current.exists():
             structures = current
-    if fee_structure:
-        structures = structures.filter(pk=fee_structure.pk)
     charged = money(structures.aggregate(total=Sum("amount"))["total"])
     payments = Payment.objects.filter(student=student)
     if fee_structure is None and structures.exists():

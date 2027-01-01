@@ -3,9 +3,9 @@
 {% block heading %}Grading rules{% endblock %}
 {% block content %}<div class="grid-2">
 <div class="card"><h2 class="h5">Current bands</h2>
-{% for r in rules %}<p class="mb-1"><strong>{{ r.grade }}</strong> from {{ r.minimum_percentage }}% · {{ r.remark }}
+{% for r in rules %}<div class="list-row"><strong>{{ r.grade }}</strong> from {{ r.minimum_percentage }}% · {{ r.remark }}
 <a href="{% url 'examinations:grade_rule_edit' r.pk %}">Edit</a>
-<form method="post" action="{% url 'examinations:grade_rule_delete' r.pk %}" data-confirm="Delete this grading rule?">{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Delete</button></form></p>
+<form method="post" action="{% url 'examinations:grade_rule_delete' r.pk %}" data-confirm="Delete this grading rule?">{% csrf_token %}<button class="btn btn-link text-danger p-0" type="submit">Delete</button></form></div>
 {% empty %}<p class="text-muted">No custom rules saved. Default bands apply: A ≥ 80, B ≥ 70, C ≥ 60, D ≥ 50, E ≥ 40, F below 40.</p>{% endfor %}</div>
 <div class="card form-card"><h2 class="h5">Add a grading rule</h2>
 <form method="post">{% csrf_token %}{{ form.as_p }}

@@ -55,7 +55,7 @@ def teacher_create(request):
         with transaction.atomic():
             teacher = form.save(commit=False)
             teacher.user = login_form.create_user(
-                teacher.first_name, teacher.last_name, teacher.email, Profile.Role.TEACHER
+                teacher.first_name, teacher.last_name, teacher.email, Profile.Role.TEACHER, is_active=teacher.is_active
             )
             teacher.save()
         log_audit(request.user, "teacher.create", f"{teacher.full_name} {teacher.staff_id}")

@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Notifications{% endblock %}
 {% block heading %}Notifications{% endblock %}
-{% block actions %}<form method="post" action="{% url 'communications:mark_all_read' %}">
-{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Mark all as read</button></form>{% endblock %}
+{% block actions %}{% if unread_count %}<form method="post" action="{% url 'communications:mark_all_read' %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Mark all as read ({{ unread_count }})</button></form>{% endif %}{% endblock %}
 {% block content %}
 {% for n in notifications %}<div class="card">
 <h2 class="h6">{{ n.title }} {% if not n.is_read %}<span class="pill late">Unread</span>{% endif %}</h2>
@@ -11,5 +10,6 @@
 {% if not n.is_read %}<form method="post" action="{% url 'communications:mark_read' n.pk %}">
 {% csrf_token %}<button class="btn btn-sm btn-outline-primary" type="submit">Mark as read</button></form>{% endif %}
 </div>
-{% empty %}<div class="card">You have no notifications.</div>{% endfor %}
+{% empty %}<div class="card empty-state"><h2 class="h5">No notifications</h2><p class="text-muted">School announcements and updates for you will appear here.</p></div>{% endfor %}
+{% include "partials/pagination.html" %}
 {% endblock %}

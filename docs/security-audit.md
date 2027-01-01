@@ -158,7 +158,7 @@ the presentation flow." Then demonstrate the flow live.
 
 ## Complete-audit Phase 1/2 fixes (2026-12-29)
 
-Fixed in code with regression tests (135 tests total): unpublished
+Fixed in code with regression tests (154 tests total): unpublished
 results hidden from all family-facing surfaces; reject/withdraw
 workflow deactivating login/enrollment with audit and notifications;
 approval-required admissions mode switch in School settings

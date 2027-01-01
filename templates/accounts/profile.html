@@ -1,10 +1,22 @@
 {% extends "base.html" %}
 {% block title %}My profile{% endblock %}
 {% block heading %}My profile{% endblock %}
-{% block content %}<div class="card">
-<p><strong>Name:</strong> {{ user.get_full_name|default:user.username }}</p>
-<p><strong>Username:</strong> {{ user.username }}</p>
-<p><strong>Email:</strong> {{ user.email|default:"—" }}</p>
-<p><strong>Role:</strong> {{ role }}</p>
-<a class="btn btn-primary" href="{% url 'accounts:password_change' %}">Change password</a>
-</div>{% endblock %}
+{% block subheading %}<p class="text-muted">Update how your name and contact details appear. Your role is set by the school office.</p>{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <h2 class="h5">Account</h2>
+    <p><strong>Name:</strong> {{ user.get_full_name|default:user.username }}</p>
+    <p><strong>Username:</strong> {{ user.username }}</p>
+    <p><strong>Email:</strong> {{ user.email|default:"—" }}</p>
+    <p><strong>Role:</strong> {{ role }}</p>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:password_change' %}">Change password</a>
+  </div>
+  <div class="card form-card">
+    <h2 class="h5">Edit contact details</h2>
+    <form method="post">{% csrf_token %}{{ form.as_p }}
+      <button class="btn btn-primary" type="submit">Save profile</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
